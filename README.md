@@ -75,10 +75,13 @@ aktuellen Alters eingerahmt; bereits verstrichene Zeilen sind blass gesetzt.
 
 ## Wichtig
 
-Die Multiplikatortabellen am Anfang des `<script>`-Blocks in `index.html`
-sind **Näherungswerte** und vor klinischem Einsatz gegen die
-Originalpublikation zu ersetzen (Paley et al., *The multiplier method for
-prediction of adult height*, J Pediatr Orthop 2004).
+Die Multiplikatortabellen stehen am Anfang des `<script>`-Blocks in `index.html` (seit Fassung v14):
+
+- **Bein** (Femur und Tibia): nach Paley et al., *J Bone Joint Surg Am* 2000, monatsgenau, abgelesen aus der App
+  „Paley Growth“ (Multiplier Charts).
+- **Körpergröße**: nach *J Pediatr Orthop* 2004;24:732–7, monatsgenau, aus derselben App.
+
+Bis v13 standen dort Näherungswerte, die deutlich abwichen. Damit berechnete Fälle sollten neu gerechnet werden.
 
 Die altersbasierten Multiplikatoren sind vor dem Wachstumsschub am
 zuverlässigsten und verlieren in der Entscheidungsphase an Präzision
