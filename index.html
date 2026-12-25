@@ -249,8 +249,13 @@ footer a:hover{text-decoration:underline}
   Die Multiplikatoren dieses Rechners sind nicht gegen die Originalarbeiten geprüft. Im Vergleich mit den
   CDC-Wachstumsdaten weicht die Endgrößen-Prognose <b>bei Jungen deutlich ab</b>: beim durchschnittlich großen Kind
   etwa 11&nbsp;cm zu hoch mit 9 Jahren und bis etwa 5&nbsp;cm zu niedrig mit 14 Jahren. Bei Mädchen ab 10 Jahren liegt
-  die Abweichung unter 1&nbsp;cm. Die Faktoren für Femur und Tibia, und damit die errechnete Reduktion und der
-  Operationszeitpunkt, sind ebenfalls ungeprüft.
+  die Abweichung unter 1&nbsp;cm.<br><br>
+  <b>Die Reduktion durch den Eingriff wird vermutlich unterschätzt. Der errechnete Operationszeitpunkt läge dann zu
+  früh, und die Endgröße könnte kleiner ausfallen als geplant.</b> Verglichen mit den Bein-Multiplikatoren nach Paley
+  (wiedergegeben bei <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4940249/">Mills &amp; Nelson 2016</a>, bisher
+  nur an dieser einen Quelle geprüft) errechnet dieser Rechner bei Jungen von 9 bis 11 Jahren 5 bis 10&nbsp;% zu wenig
+  Reduktion, mit 12 Jahren etwa 18&nbsp;%, mit 13 Jahren etwa 38&nbsp;%, mit 14 Jahren etwa 60&nbsp;%; bei Mädchen von
+  9 bis 13 Jahren 10 bis 17&nbsp;%. <b>Bereits damit geplante Eingriffe bitte nachprüfen.</b>
 </div>
 
 <!-- ══ Block 1 ══════════════════════════════════════════ -->
@@ -340,7 +345,7 @@ footer a:hover{text-decoration:underline}
       </div>
     </div>
     <div class="out" id="res"></div>
-    <p class="warnline">Näherungswerte, ungeprüft: nicht für die Wahl des Operationszeitpunkts verwenden.</p>
+    <p class="warnline">Näherungswerte: Reduktion vermutlich unterschätzt, Zeitpunkt zu früh. Nicht für die Operationsplanung verwenden.</p>
   </div>
 </section>
 
@@ -846,7 +851,7 @@ if(window.visualViewport){
 }
 
 // ── Fassung anzeigen und selbsttätig aktualisieren ───────────────
-const APP_VERSION = 'v12';
+const APP_VERSION = 'v13';
 $('ver').textContent = APP_VERSION;
 
 if('serviceWorker' in navigator){
