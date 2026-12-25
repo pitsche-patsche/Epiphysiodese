@@ -231,6 +231,10 @@ footer a:hover{text-decoration:underline}
   .lbl-long{display:none}
   .lbl-short{display:inline}
 }
+.warnbox{margin:14px 0;padding:12px 14px;border:2px solid #B42318;border-radius:10px;
+  background:#FEF3F2;color:#7A271A;font-size:14px;line-height:1.45;text-align:left}
+.warnbox b{color:#B42318}
+.warnline{margin:10px 0 0;color:#B42318;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -239,6 +243,15 @@ footer a:hover{text-decoration:underline}
 <p class="sub">Wachstumsdämpfung bei konstitutionellem Hochwuchs — komplette Epiphyseodese von distalem Femur und proximaler Tibia, Multiplier-Methode nach Paley.</p>
 <p class="org">Kinderorthopädie im Emil-von-Behring-Krankenhaus</p>
 <p class="org-mail">Bei Anfragen: <a href="mailto:beb-kinderorthopaedie@helios-gesundheit.de">beb-kinderorthopaedie@helios-gesundheit.de</a></p>
+
+<div class="warnbox" role="alert">
+  <b>Achtung: ungeprüfte Näherungswerte. Nicht für Behandlungsentscheidungen verwenden.</b><br>
+  Die Multiplikatoren dieses Rechners sind nicht gegen die Originalarbeiten geprüft. Im Vergleich mit den
+  CDC-Wachstumsdaten weicht die Endgrößen-Prognose <b>bei Jungen deutlich ab</b>: beim durchschnittlich großen Kind
+  etwa 11&nbsp;cm zu hoch mit 9 Jahren und bis etwa 5&nbsp;cm zu niedrig mit 14 Jahren. Bei Mädchen ab 10 Jahren liegt
+  die Abweichung unter 1&nbsp;cm. Die Faktoren für Femur und Tibia, und damit die errechnete Reduktion und der
+  Operationszeitpunkt, sind ebenfalls ungeprüft.
+</div>
 
 <!-- ══ Block 1 ══════════════════════════════════════════ -->
 <section class="card">
@@ -281,6 +294,7 @@ footer a:hover{text-decoration:underline}
       </div>
     </fieldset>
     <div class="out" id="prog"></div>
+    <p class="warnline">Näherungswerte, ungeprüft: siehe Warnhinweis oben.</p>
   </div>
 </section>
 
@@ -326,6 +340,7 @@ footer a:hover{text-decoration:underline}
       </div>
     </div>
     <div class="out" id="res"></div>
+    <p class="warnline">Näherungswerte, ungeprüft: nicht für die Wahl des Operationszeitpunkts verwenden.</p>
   </div>
 </section>
 
@@ -831,7 +846,7 @@ if(window.visualViewport){
 }
 
 // ── Fassung anzeigen und selbsttätig aktualisieren ───────────────
-const APP_VERSION = 'v11';
+const APP_VERSION = 'v12';
 $('ver').textContent = APP_VERSION;
 
 if('serviceWorker' in navigator){
