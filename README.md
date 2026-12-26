@@ -113,4 +113,4 @@ mit Quellen auf der Seite; ausgewertet wurden nur die Zusammenfassungen.
 ## Kontakt
 
 Kinderorthopädie im Emil-von-Behring-Krankenhaus
-<beb-kinderorthopaedie@helios-gesundheit.de>
+<peter.schmid@helios-gesundheit.de>
