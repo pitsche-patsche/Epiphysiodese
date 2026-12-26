@@ -541,7 +541,7 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
 <br><br>
 <b>Eingaben.</b> Winkel, Fugenbreite und Knochenlänge aus der kalibrierten Ganzbein-Standaufnahme. Zielwerte vorbelegt nach Paley: mDLFW 88°, mMPTW 87° (normal jeweils 85–90°). Ohne eingetragene Länge rechnet der Rechner mit Durchschnittslängen am Wachstumsende: Femur 47,2 cm (Jungen) bzw. 43,6 cm (Mädchen), Tibia 37,3 bzw. 34,7 cm. Die Bein-Multiplikatoren stammen aus der App „Paley Growth“ (Paley et al., <i>J Bone Joint Surg Am</i> 2000). Sie sind hier geglättet: Der monatliche Längenzuwachs wird über 12 Monate gemittelt, weil die gerundeten Tabellenwerte sonst sprunghafte Zeiten ergeben. Vom Tabellenwert weicht der geglättete Multiplikator höchstens um 0,008 ab.
 <br><br>
-<b>Platte oder Schraube.</b> Höchstkorrektur, Dauer im Rechenmodell, Tabellen und Diagramme sind für beide gleich. Unter jedem Ergebnis steht zusätzlich die Dauer nach veröffentlichten Geschwindigkeiten (Tabelle unten). Sie sind Mittelwerte und berücksichtigen das Restwachstum nicht.
+<b>Platte oder Schraube.</b> Die Platte liegt auf der Seite, die gebremst wird. Die Schraube wird von der Gegenseite eingebracht und kreuzt schräg die zu bremsende Seite der Fuge; beim X-Bein am distalen Femur also von lateral nach medial. Höchstkorrektur, Dauer im Rechenmodell, Tabellen und Diagramme sind für beide gleich. Unter jedem Ergebnis steht zusätzlich die Dauer nach veröffentlichten Geschwindigkeiten (Tabelle unten). Sie sind Mittelwerte und berücksichtigen das Restwachstum nicht.
 <br><br>
 <b>Genauigkeit.</b> In der Übersicht von Wu et al. (22 Studien, überwiegend schwache Evidenz) lag die tatsächliche Korrekturgeschwindigkeit bei 55 % der ausgewerteten Einzelfälle außerhalb des vorhergesagten Bereichs: 46 % langsamer, 10 % schneller. Unsicherer ist die Vorhersage ab etwa 10 Jahren und bei nicht idiopathischen Fehlstellungen (z. B. Blount, Rachitis, Skelettdysplasie). Ab Beginn des Wachstumsschubs ist das Skelettalter vorzuziehen.
 <br><br>
@@ -571,7 +571,7 @@ Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und klini
 <footer>
   <b>Kinderorthopädie im Emil-von-Behring-Krankenhaus</b> ·
   <a href="mailto:peter.schmid@helios-gesundheit.de">peter.schmid@helios-gesundheit.de</a><br>
-  <span class="verline">Entwurf <b>v12</b></span>
+  <span class="verline">Entwurf <b>v13</b></span>
 </footer>
 
 <script>
@@ -674,6 +674,12 @@ const impl = side => $('imp_'+side).value;
 const selected = side => { const v = $('sel_'+side).value; return v === 'FT' ? ['F','T'] : [v]; };
 const kind = v => v ? 'X-Bein (Valgus)' : 'O-Bein (Varus)';
 const plateSide = v => v ? 'medial (innen)' : 'lateral (außen)';
+// Wo das Implantat liegt; valgus = die Fuge wird medial gebremst
+function placement(kind, valgus, many){
+  const word = IMPLANT[kind][many ? 'many' : 'one'];
+  return kind === 'plate' ? word+' '+plateSide(valgus)
+    : word+' von '+(valgus ? 'lateral' : 'medial')+', '+(many ? 'kreuzen die Fugen ' : 'kreuzt die Fuge ')+plateSide(valgus);
+}
 const axisText = v => Math.abs(v) < 0.05 ? '0° (gerade)' : Math.abs(v).toFixed(1)+'° '+(v > 0 ? 'X-Bein' : 'O-Bein');
 
 // Gemessener Gelenkwinkel, oder null, wenn leer oder unplausibel
@@ -765,7 +771,7 @@ function findingHtml(side, list, v){
     if(t.msg) return '<span class="muted">'+(list.length > 1 ? t.name+': ' : '')+t.msg+'</span>';
     if(t.alpha === 0) return (list.length > 1 ? t.name+': ' : t.name+', ')+'keine Korrektur nötig.';
     let text = '<b>' + kind(t.valgus) + ' ' + t.parts.map(k => BONES[k].at).join(' und ') + ': '
-      + IMPLANT[impl(side)][t.parts.length > 1 ? 'many' : 'one'] + ' ' + plateSide(t.valgus) + ', ' + deg(t.alpha)
+      + placement(impl(side), t.valgus, t.parts.length > 1) + ', ' + deg(t.alpha)
       + (t.parts.length > 1 ? ' zusammen' : '') + '.</b>';
     if(t.extra > 0) text += ' ('+deg(t.dev)+' Abweichung + '+deg(t.extra)+' Überkorrektur)';
     if(t.normal) text += ' <span class="muted">Winkel liegt im Normbereich.</span>';
@@ -776,7 +782,7 @@ function findingHtml(side, list, v){
     + (v.after !== null ? ' → nach Korrektur rund <b>'+axisText(v.after)+'</b>' : '')
     + (v.computed ? ' <span class="muted">(aus mMPTW − mDLFW berechnet, ohne Gelenkspaltwinkel)</span>' : '') + '</p>';
   if(list.length === 2 && list.every(t => t.alpha > 0) && list[0].valgus !== list[1].valgus)
-    h += '<p class="warnline">Gegenläufige Korrektur: ein Implantat innen, eines außen. Weil beide Fugen verschieden schnell korrigieren, Achse und Gelenklinie kontrollieren.</p>';
+    h += '<p class="warnline">Gegenläufige Korrektur: eine Fuge wird innen gebremst, die andere außen. Weil beide Fugen verschieden schnell korrigieren, Achse und Gelenklinie kontrollieren.</p>';
   // Hinweis, wenn ein auffälliger Winkel an einem Knochen ohne gewählte Platte liegt
   for(const k of ['F','T']){
     const value = angle(k, side);
@@ -931,7 +937,7 @@ function result(col, g, list, side){
   }
   const two = list.length > 1;
   let h = head + list.map(t => {
-    const title = two ? '<h4>'+t.name+(t.alpha > 0 ? ' · '+IMPLANT[impl(side)].one+' '+plateSide(t.valgus) : '')+'</h4>' : '';
+    const title = two ? '<h4>'+t.name+(t.alpha > 0 ? ' · '+placement(impl(side), t.valgus, false) : '')+'</h4>' : '';
     return '<div class="task">' + title + taskHtml(col, g, t, t0, at, dates, side) + '</div>';
   }).join('');
 
@@ -1152,9 +1158,10 @@ function legShape(v){
     const side = v.plate[k];
     if(!side) continue;
     if(v.imp === 'screw'){
-      // eine Schraube von der Metaphyse schräg über die Fuge in die Epiphyse (schematisch)
-      const a = k === 'F' ? J(at-18, side*10) : J(at+18, side*9);
-      const b = k === 'F' ? J(at+14, side*(half-5)) : J(at-13, side*(half-5));
+      // Die Schraube tritt auf der Gegenseite in die Metaphyse ein und kreuzt schräg die zu bremsende Seite der Fuge
+      // (beim X-Bein am Femur: von lateral nach medial). Schematisch.
+      const a = k === 'F' ? F(46, shift(46) + (side > 0 ? -8.5 : 8)) : T(46, -side*8);   // an der Außenkante
+      const b = k === 'F' ? J(at+13, side > 0 ? 19 : -16) : J(at-13, side*17);
       const len = Math.hypot(b[0]-a[0], b[1]-a[1]), u = [(b[0]-a[0])/len, (b[1]-a[1])/len], n = [-u[1], u[0]];
       g += `<path class="screw" d="M${P(a)} L${P(b)}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`
          + `<path d="M${P(add(a,n,4))} L${P(add(a,n,-4))}" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>`;
