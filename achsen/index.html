@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Achsen">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hemiepiphyseodese — Wachstumslenkung bei X- und O-Beinen</title>
+<meta name="theme-color" content="#16202B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F8F9;
+  --grid:#DCE4E8;
+  --grid-major:#C3D0D7;
+  --ink:#16202B;
+  --muted:#5E7180;
+  --signal:#0F766E;
+  --signal-soft:#0F766E1F;
+  --alert:#A8341F;
+  --rule:#C9D5DB;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  padding:20px 16px 56px;
+  max-width:880px;
+  margin:0 auto;
+}
+h1{font-size:21px;font-weight:600;letter-spacing:-0.01em;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 6px}
+.org{
+  /* Startwert; die genaue Größe setzt fitOrg() nach der Breite des Kastens */
+  font-size:clamp(11px, 3.2vw, 17px);
+  color:var(--signal);
+  font-weight:600;
+  letter-spacing:-0.01em;
+  margin:0;
+  padding-top:8px;
+  border-top:1px solid var(--rule);
+  white-space:nowrap;
+}
+.org-mail{
+  /* so bemessen, dass die Adresse auch auf schmalen Geräten in eine
+     Zeile passt und nicht mitten im Wort umbricht */
+  font-size:clamp(11.5px, 3.3vw, 13.5px);
+  color:var(--muted);
+  margin:3px 0 20px;
+}
+.org-mail a{color:var(--signal);text-decoration:none;white-space:nowrap}
+.org-mail a:hover{text-decoration:underline}
+
+/* ── Blöcke ───────────────────────────────────────────── */
+.card{
+  background:#fff;
+  border:1px solid var(--rule);
+  border-radius:4px;
+  padding:0;
+  margin:0 0 16px;
+  overflow:hidden;
+}
+.card-head{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 15px 10px;
+  border-bottom:1px solid var(--grid);
+  background:#FBFCFC;
+}
+.card-num{
+  flex:none;
+  width:21px;height:21px;
+  border-radius:50%;
+  background:var(--signal);
+  color:#fff;
+  font-size:12.5px;
+  font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-title{font-size:14px;font-weight:600}
+.card-hint{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:auto;text-align:right}
+.card-body{padding:14px 15px 15px}
+
+fieldset{border:none;padding:0;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select{
+  width:100%;
+  font:inherit;
+  /* Mindestens 16px, sonst zoomt iOS beim Antippen in die Seite hinein
+     und schiebt das Feld unter die Tastatur. */
+  font-size:17px;
+  font-variant-numeric:tabular-nums;
+  padding:10px;
+  border:1px solid var(--rule);
+  border-radius:3px;
+  background:#fff;
+  color:var(--ink);
+}
+input[type="number"]{text-align:center;font-weight:500;letter-spacing:0.01em}
+input:focus,select:focus{outline:2px solid var(--signal);outline-offset:1px;border-color:var(--signal)}
+
+.modes{
+  display:flex;
+  border:1px solid var(--rule);
+  border-radius:3px;
+  overflow:hidden;
+  background:#fff;
+  margin-bottom:14px;
+  width:fit-content;
+  max-width:100%;
+  flex-wrap:wrap;
+}
+.modes button{
+  font:inherit;
+  font-size:13.5px;
+  padding:7px 14px;
+  border:none;
+  background:none;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+}
+.modes button[aria-pressed="true"]{
+  color:var(--ink);
+  border-bottom-color:var(--signal);
+  font-weight:500;
+}
+.modes button:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.lbl-short{display:none}
+
+/* Alterseingabe in Jahren und Monaten */
+.agein{display:flex;align-items:center;gap:5px}
+.agein input{width:3.4em;padding-left:4px;padding-right:4px}
+.agein span{font-size:13px;color:var(--muted);margin-right:5px;white-space:nowrap}
+
+.derived{grid-column:1/-1;font-size:13.5px;color:var(--muted);padding:2px 0 0}
+.derived b{color:var(--ink);font-weight:500}
+.derived.bad b{color:var(--alert)}
+[hidden]{display:none !important}
+
+/* ── Ergebnis innerhalb eines Blocks ──────────────────── */
+.out{
+  margin-top:14px;
+  padding-top:13px;
+  border-top:1px solid var(--grid);
+}
+.out-lab{font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.out-pair{display:flex;gap:30px;flex-wrap:wrap}
+.out-val{
+  font-size:32px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  line-height:1.1;
+  color:var(--signal);
+  display:block;
+}
+.out-val.sm{font-size:26px}
+.out-val.blocked{color:var(--alert)}
+.out-cap{font-size:12.5px;color:var(--muted);display:block;margin-top:1px}
+.out-detail{font-size:13px;color:var(--muted);margin-top:10px}
+.out-detail b{color:var(--ink);font-weight:500}
+.out-verdict{font-size:13.5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--grid)}
+.out-verdict.warn{color:var(--alert);border-top-color:var(--alert)}
+
+svg{width:100%;height:auto;display:block;margin:8px 0 4px;overflow:visible}
+.axis-label{font-size:11px;fill:var(--muted)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+th{
+  text-align:right;font-weight:500;color:var(--muted);
+  padding:6px 8px;border-bottom:1px solid var(--ink);font-size:12.5px;
+}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right}
+tr.hit td{background:var(--signal-soft);font-weight:500}
+tr.past td{color:var(--muted);opacity:0.55}
+tr.today td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
+tr.today td:first-child{font-weight:600}
+
+.note{
+  font-size:12.5px;
+  color:var(--muted);
+  line-height:1.55;
+  border-left:2px solid var(--rule);
+  padding-left:12px;
+  margin-top:26px;
+}
+.note b{color:var(--ink);font-weight:500}
+.flag{
+  font-size:13px;
+  color:var(--alert);
+  border-left:2px solid var(--alert);
+  padding-left:12px;
+  margin-top:14px;
+}
+h2{font-size:14px;font-weight:600;margin:28px 0 2px}
+footer{
+  font-size:12.5px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-top:24px;
+  padding-top:12px;
+  border-top:1px solid var(--rule);
+}
+footer b{color:var(--ink);font-weight:500}
+footer a{color:var(--signal);text-decoration:none;word-break:break-word}
+footer a:hover{text-decoration:underline}
+.verline{display:inline-block;margin-top:6px;font-variant-numeric:tabular-nums}
+.verline b{font-weight:600}
+/* ── Zwei Spalten: links Skelettalter, rechts Lebensalter ──
+   Jede Zeile ist ein Zellenpaar, so stehen Gleiches und Gleiches auf einer Höhe. */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols>div{padding:0 0 12px;min-width:0}
+.cols>div:nth-child(odd){padding-right:14px}
+.cols>div:nth-child(even){padding-left:14px;border-left:1px solid var(--grid)}
+.cols>.colhead{font-size:15px;font-weight:600;color:var(--signal);padding-bottom:8px}
+.cols>.out{margin:0;padding-top:13px}
+.cols .modes{margin:0;width:fit-content}
+.cols .field:not([hidden])~.field:not([hidden]){margin-top:10px}
+.cols .derived{margin-top:6px}
+.cols+.cols,.shared{margin-bottom:14px}
+.cols .flag{margin-top:0;margin-bottom:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px}
+.pair h3{font-size:14px;font-weight:600;color:var(--signal);margin:8px 0 0}
+.pair th,.pair td{padding:6px 4px}
+@media(max-width:600px){
+  .pair{grid-template-columns:1fr}
+}
+
+@media(max-width:480px){
+  .cols>div:nth-child(odd){padding-right:8px}
+  .cols>div:nth-child(even){padding-left:8px}
+  .cols .modes{width:100%}
+  .cols .agein{gap:3px}
+  .cols .agein input{width:2.5em;padding-left:2px;padding-right:2px}
+  .cols .agein span{margin-right:2px}
+  .cols input[type="date"]{font-size:16px;padding:9px 4px}
+  .grid2{grid-template-columns:1fr}
+  .out-val{font-size:28px}
+  .out-val.sm{font-size:22px}
+  .out-pair{gap:13px 26px}
+  .card-hint{display:none}
+  .modes{width:100%;flex-wrap:nowrap}
+  .modes button{flex:1;padding:8px 4px;font-size:13px;text-align:center}
+  .lbl-long{display:none}
+  .lbl-short{display:inline}
+}
+.warnbox{margin:14px 0;padding:12px 14px;border:2px solid #B42318;border-radius:10px;
+  background:#FEF3F2;color:#7A271A;font-size:14px;line-height:1.45;text-align:left}
+.warnbox b{color:#B42318}
+.warnline{margin:10px 0 0;color:#B42318;font-size:13px;font-weight:600}
+.finding{margin:12px 0 16px;font-size:14px;line-height:1.5}
+.muted{color:var(--muted)}
+</style>
+<style>
+.legs{display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);gap:12px 12px;align-items:start}
+#legAll{width:100%;margin:0;overflow:hidden}
+.legpanel{border:1px solid var(--rule);border-radius:4px;padding:0 9px 10px;min-width:0}
+.legpanel label{font-size:12px;margin:7px 0 2px;line-height:1.3}
+.legpanel input,.legpanel select{padding:6px;font-size:16px;min-width:0}
+.legpanel .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.legpanel .angle label{font-size:13.5px;font-weight:600;color:var(--ink)}
+.legpanel .angle input{font-size:20px}
+.panelhead{border-bottom:1px solid var(--grid);padding:8px 0;font-weight:600;text-align:center;font-size:14px}
+.legpanel .duo.stack{grid-template-columns:minmax(0,1fr);gap:0}
+.legpanel .angle .duo{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.legpanel .angle select{font-size:14px;padding:6px 1px}
+.copy{display:block;width:100%;margin-top:10px;padding:6px 4px;font:inherit;font-size:12px;line-height:1.3;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:4px;cursor:pointer}
+.copy:disabled{opacity:.4;cursor:default}
+.cols>.imppick{padding-top:10px;padding-bottom:4px}
+/* Ergebniszahlen je nach Implantat: Platte stahlblau, Schraube goldgelb */
+.imp-plate{--imp:#3E77A8}
+.imp-screw{--imp:#B8860B}
+.cols .out-val:not(.blocked){color:var(--imp,var(--signal))}
+.cols .imppick button[aria-pressed="true"]{color:var(--imp);border-bottom-color:var(--imp);font-weight:600}
+.lit b.dur{font-size:21px;color:var(--imp,var(--signal));white-space:nowrap}
+.lit{font-size:13px;margin-top:10px;padding:8px 9px;border:1px dashed var(--rule);border-radius:4px}
+.lit b{font-weight:600}
+.lit span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.lit span.warnline{color:var(--alert)}
+table.studies{font-size:12.5px}
+table.studies th,table.studies td{text-align:left;vertical-align:top;padding:7px 5px}
+table.studies small{display:block;color:var(--muted);margin-top:2px}
+.targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin-top:14px;align-items:end}
+.targets label{font-size:12px;line-height:1.3}
+.finding{margin:12px 0 4px;font-size:14px;line-height:1.5}
+.finding p{margin:0 0 6px}
+.muted{color:var(--muted)}
+.sidetag{color:var(--signal)}
+.legkey{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.legkey span{display:inline-flex;align-items:center;gap:5px}
+.legkey i{display:inline-block;width:16px;height:0}
+.legcap{font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0}
+.resulthead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.resulthead .modes{margin:0}
+.resulthead>div{min-width:180px}
+.picks{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:14px}
+.picks .modes{margin:0}
+.picks>div{min-width:0}
+.task h4{margin:10px 0 4px;font-size:13.5px;font-weight:600}
+.task+.task{margin-top:14px;padding-top:4px;border-top:1px dashed var(--rule)}
+@media(max-width:640px){
+  .legs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #legAll{grid-column:1/-1;order:-1;max-width:330px;justify-self:center}
+  .targets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<h1>Hemiepiphyseodese</h1>
+<p class="sub">Wachstumslenkung bei X- und O-Beinen — temporäre Hemiepiphyseodese an distalem Femur und/oder proximaler Tibia, Multiplier-Methode nach Paley.</p>
+<p class="org">Kinderorthopädie im Emil-von-Behring-Krankenhaus</p>
+<p class="org-mail">Bei Anfragen: <a href="mailto:beb-kinderorthopaedie@helios-gesundheit.de">beb-kinderorthopaedie@helios-gesundheit.de</a></p>
+
+<div class="warnbox" role="note">
+  <b>Entwurf, noch nicht klinisch geprüft. Nur für ärztliches Fachpersonal.</b><br>
+  Die berechnete Dauer ist ein Anhalt. Die tatsächliche Korrektur verläuft oft langsamer als berechnet.
+  <b>Den Zeitpunkt der Implantatentfernung entscheidet die Röntgenkontrolle.</b>
+</div>
+
+<!-- ══ Block 1 ══════════════════════════════════════════ -->
+<section class="card">
+  <div class="card-head">
+    <span class="card-num">1</span>
+    <span class="card-title">Ausgangsbefund</span>
+    <span class="card-hint">Was ist zu korrigieren?</span>
+  </div>
+  <div class="card-body">
+    <div class="legs">
+      <div class="legpanel" id="panel_r">
+        <div class="panelhead">Rechtes Bein</div>
+        <div class="duo stack"><div><label for="sel_r">Fuge</label><select id="sel_r"><option value="F">Femur</option><option value="T">Tibia</option><option value="FT">Femur + Tibia</option></select></div>
+        <div><label for="mode_r">Rechnen nach</label><select id="mode_r"><option value="joint">Gelenkwinkel</option><option value="axis">Beinachse</option></select></div></div>
+        <div class="angle"><label for="angleF_r">mDLFW (°)</label><input id="angleF_r" type="number" step="0.5" min="50" max="130"></div>
+        <div class="angle"><label for="hkaDev_r">mBA (°)</label><div class="duo"><input id="hkaDev_r" type="number" step="0.5" min="0" max="40"><select id="hkaDir_r" aria-label="Richtung der Beinachse"><option value="valgus">X-Bein</option><option value="varus">O-Bein</option></select></div></div>
+        <div class="angle"><label for="angleT_r">mMPTW (°)</label><input id="angleT_r" type="number" step="0.5" min="50" max="130"></div>
+        <div data-need="F"><label for="widthF_r">Fugenbreite Femur (cm)</label><input id="widthF_r" type="number" step="0.1" min="2" max="12"></div>
+        <div data-need="T"><label for="widthT_r">Fugenbreite Tibia (cm)</label><input id="widthT_r" type="number" step="0.1" min="2" max="12"></div>
+        <div data-need="F"><label for="lenF_r">Femurlänge (cm), wenn gemessen</label><input id="lenF_r" type="number" step="0.1" min="10" max="60"></div>
+        <div data-need="T"><label for="lenT_r">Tibialänge (cm), wenn gemessen</label><input id="lenT_r" type="number" step="0.1" min="10" max="60"></div>
+        <button type="button" class="copy" data-to="r">Werte von links übernehmen</button>
+      </div>
+      <svg id="legAll" role="img" aria-label="Schema beider Beine mit mechanischer Achse, Beinachswinkel und Platten"></svg>
+      <div class="legpanel" id="panel_l">
+        <div class="panelhead">Linkes Bein</div>
+        <div class="duo stack"><div><label for="sel_l">Fuge</label><select id="sel_l"><option value="F">Femur</option><option value="T">Tibia</option><option value="FT">Femur + Tibia</option></select></div>
+        <div><label for="mode_l">Rechnen nach</label><select id="mode_l"><option value="joint">Gelenkwinkel</option><option value="axis">Beinachse</option></select></div></div>
+        <div class="angle"><label for="angleF_l">mDLFW (°)</label><input id="angleF_l" type="number" step="0.5" min="50" max="130"></div>
+        <div class="angle"><label for="hkaDev_l">mBA (°)</label><div class="duo"><input id="hkaDev_l" type="number" step="0.5" min="0" max="40"><select id="hkaDir_l" aria-label="Richtung der Beinachse"><option value="valgus">X-Bein</option><option value="varus">O-Bein</option></select></div></div>
+        <div class="angle"><label for="angleT_l">mMPTW (°)</label><input id="angleT_l" type="number" step="0.5" min="50" max="130"></div>
+        <div data-need="F"><label for="widthF_l">Fugenbreite Femur (cm)</label><input id="widthF_l" type="number" step="0.1" min="2" max="12"></div>
+        <div data-need="T"><label for="widthT_l">Fugenbreite Tibia (cm)</label><input id="widthT_l" type="number" step="0.1" min="2" max="12"></div>
+        <div data-need="F"><label for="lenF_l">Femurlänge (cm), wenn gemessen</label><input id="lenF_l" type="number" step="0.1" min="10" max="60"></div>
+        <div data-need="T"><label for="lenT_l">Tibialänge (cm), wenn gemessen</label><input id="lenT_l" type="number" step="0.1" min="10" max="60"></div>
+        <button type="button" class="copy" data-to="l">Werte von rechts übernehmen</button>
+      </div>
+    </div>
+    <div class="targets">
+      <div><label for="targetF">Zielwert mDLFW (°), normal 85–90</label><input id="targetF" type="number" step="0.5" min="80" max="95" value="88"></div>
+      <div><label for="axisTarget">Zielwert mBA (°)</label><input id="axisTarget" type="number" step="0.5" min="0" max="10" value="0"></div>
+      <div><label for="targetT">Zielwert mMPTW (°), normal 85–90</label><input id="targetT" type="number" step="0.5" min="80" max="95" value="87"></div>
+      <div><label for="extra">Überkorrektur je Implantat (°)</label><input id="extra" type="number" step="0.5" min="0" max="10" value="0"></div>
+    </div>
+    <div class="finding" id="finding"></div>
+    <div class="legkey">
+      <span><i style="border-top:4px solid var(--ink)"></i>Platte oder Schraube</span>
+      <span><i style="border-top:3px dashed var(--signal)"></i>behandelte Wachstumsfuge</span>
+      <span style="color:var(--signal)">↕ wächst weiter</span>
+      <span><i style="border-top:1.5px dashed var(--alert)"></i>mechanische Achse (Hüfte–Sprunggelenk)</span>
+      <span><i style="border-top:2px solid var(--ink)"></i>Beinachswinkel</span>
+    </div>
+    <div class="legcap">Wie im Röntgenbild: das rechte Bein steht links. Winkel zur Verdeutlichung überzeichnet.</div>
+
+    <div class="resulthead">
+      <div>
+        <label for="sex">Geschlecht</label>
+        <select id="sex"><option value="m" selected>männlich</option><option value="w">weiblich</option></select>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div class="colhead">Skelettalter</div>
+      <div class="colhead">Lebensalter</div>
+
+      <div>
+        <div class="modes">
+          <button type="button" aria-pressed="true"><span class="lbl-long">Alter eingeben</span><span class="lbl-short">Alter</span></button>
+        </div>
+      </div>
+      <div>
+        <div class="modes" role="group" aria-label="Wie soll das Lebensalter bestimmt werden?">
+          <button type="button" id="modeAge" aria-pressed="true"><span class="lbl-long">Alter eingeben</span><span class="lbl-short">Alter</span></button>
+          <button type="button" id="modeDob" aria-pressed="false"><span class="lbl-long">Aus Geburtsdatum</span><span class="lbl-short">Geburtsdatum</span></button>
+        </div>
+      </div>
+
+      <div>
+        <label for="boneY">Skelettalter</label>
+        <div class="agein">
+          <input id="boneY" type="number" step="1" min="4" max="20" aria-label="Skelettalter, Jahre"><span>J.</span>
+          <input id="boneM" type="number" step="1" min="0" max="11" aria-label="Skelettalter, Monate"><span>Mon.</span>
+        </div>
+      </div>
+      <div>
+        <div class="field" id="wrapAge">
+          <label for="ageY">Lebensalter</label>
+          <div class="agein">
+            <input id="ageY" type="number" step="1" min="4" max="20" aria-label="Lebensalter, Jahre"><span>J.</span>
+            <input id="ageM" type="number" step="1" min="0" max="11" aria-label="Lebensalter, Monate"><span>Mon.</span>
+          </div>
+        </div>
+        <div class="field" id="wrapDob" hidden>
+          <label for="dob">Geburtsdatum</label>
+          <input id="dob" type="date">
+        </div>
+        <div class="field" id="wrapExam" hidden>
+          <label for="exam">Untersuchungsdatum</label>
+          <input id="exam" type="date">
+        </div>
+        <div class="derived" id="derived" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Block 2 ══════════════════════════════════════════ -->
+<section class="card">
+  <div class="card-head">
+    <span class="card-num">2</span>
+    <span class="card-title">Hemiepiphyseodese</span>
+    <span class="card-hint">Was ist möglich, wie lange muss das Implantat liegen?</span>
+  </div>
+  <div class="card-body">
+    <div class="picks">
+      <div>
+        <label>Rechnen mit</label>
+        <div class="modes" role="group" aria-label="Mit welchem Alter soll gerechnet werden?">
+          <button type="button" id="useBone" aria-pressed="true">Skelettalter</button>
+          <button type="button" id="useChron" aria-pressed="false">Lebensalter</button>
+        </div>
+      </div>
+      <div>
+        <label>Einbau</label>
+        <div class="modes" role="group" aria-label="Was soll berechnet werden?">
+          <button type="button" id="qNow" aria-pressed="true"><span class="lbl-long">sofort</span><span class="lbl-short">sofort</span></button>
+          <button type="button" id="qAge" aria-pressed="false"><span class="lbl-long">zu einem Zeitpunkt</span><span class="lbl-short">Zeitpunkt</span></button>
+          <button type="button" id="qLast" aria-pressed="false"><span class="lbl-long">spätester Einbau</span><span class="lbl-short">spätestens</span></button>
+        </div>
+      </div>
+      <div id="inBone" hidden>
+        <label for="opageBoneY">Einbaualter (Skelettalter)</label>
+        <div class="agein">
+          <input id="opageBoneY" type="number" step="1" min="4" max="20" aria-label="Einbaualter nach Skelettalter, Jahre"><span>J.</span>
+          <input id="opageBoneM" type="number" step="1" min="0" max="11" aria-label="Einbaualter nach Skelettalter, Monate"><span>Mon.</span>
+        </div>
+      </div>
+      <div id="inChron" hidden>
+        <div id="wrapOpAge">
+          <label for="opageY">Einbaualter (Lebensalter)</label>
+          <div class="agein">
+            <input id="opageY" type="number" step="1" min="4" max="20" aria-label="Einbaualter, Jahre"><span>J.</span>
+            <input id="opageM" type="number" step="1" min="0" max="11" aria-label="Einbaualter, Monate"><span>Mon.</span>
+          </div>
+        </div>
+        <div id="wrapOpDate" hidden>
+          <label for="opdate">Einbaudatum</label>
+          <input id="opdate" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="colhead">Rechtes Bein</div>
+      <div class="colhead">Linkes Bein</div>
+
+      <div class="imppick" id="pick_r">
+        <div class="modes" role="group" aria-label="Implantat, rechtes Bein">
+          <button type="button" class="impbtn" data-side="r" data-imp="plate" aria-pressed="true">Platte</button>
+          <button type="button" class="impbtn" data-side="r" data-imp="screw" aria-pressed="false">Schraube</button>
+        </div>
+        <input type="hidden" id="imp_r" value="plate">
+      </div>
+      <div class="imppick" id="pick_l">
+        <div class="modes" role="group" aria-label="Implantat, linkes Bein">
+          <button type="button" class="impbtn" data-side="l" data-imp="plate" aria-pressed="true">Platte</button>
+          <button type="button" class="impbtn" data-side="l" data-imp="screw" aria-pressed="false">Schraube</button>
+        </div>
+        <input type="hidden" id="imp_l" value="plate">
+      </div>
+
+      <div class="out" id="prog_r"></div>
+      <div class="out" id="prog_l"></div>
+
+      <div class="out" id="res_r"></div>
+      <div class="out" id="res_l"></div>
+
+      <div id="flags_r"></div>
+      <div id="flags_l"></div>
+    </div>
+  </div>
+</section>
+
+<h2>Höchstens erreichbare Korrektur nach Alter beim Einbau — <span class="sidetag" id="basisTag">Skelettalter</span></h2>
+<div class="pair">
+  <div>
+    <h3>Rechtes Bein</h3>
+    <svg id="chart_r" viewBox="0 0 380 230" role="img" aria-label="Erreichbare Korrektur am rechten Bein nach Alter beim Einbau"></svg>
+    <table id="tbl_r">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div>
+    <h3>Linkes Bein</h3>
+    <svg id="chart_l" viewBox="0 0 380 230" role="img" aria-label="Erreichbare Korrektur am linken Bein nach Alter beim Einbau"></svg>
+    <table id="tbl_l">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note">
+<b>Abkürzungen.</b> mDLFW: mechanischer distaler lateraler Femurwinkel (englisch mLDFA). mMPTW: mechanischer medialer proximaler Tibiawinkel (mMPTA). mBA: mechanische Beinachse.
+<br><br>
+<b>Modell.</b> Platte oder Schraube bremsen eine Seite der Fuge, die andere wächst weiter. Winkeländerung (°) = Wachstum an der Fuge (cm) ÷ Fugenbreite (cm) × 57. Wachstum an der Fuge = Zuwachs der Knochenlänge × 0,71 (distaler Femur) bzw. 0,57 (proximale Tibia). Die Länge bei Wachstumsende ist Länge heute × Multiplikator. Methode nach Paley (<i>Principles of Deformity Correction</i>, Kap. 20) in der Darstellung von Wu et al., <i>J Orthop Surg Res</i> 2017;12:104.
+<br><br>
+<b>Beinachse.</b> Wird nach der Beinachse gerechnet, nimmt der Rechner an, dass 1° Korrektur an einer Fuge die mBA um 1° ändert; bei zwei Implantaten addieren sich die Geschwindigkeiten, und beide haben rechnerisch denselben Ausbautermin. An welchem Knochen die Fehlstellung sitzt, zeigen mDLFW und mMPTW; eine Korrektur am falschen Knochen kann die Gelenklinie schräg stellen. Ohne eingetragenen Messwert wird die mBA als mMPTW − mDLFW berechnet (arithmetische Beinachse, MacDessi et al., <i>Bone Joint J</i> 2021), also ohne den Gelenkspaltwinkel. Der Wert „danach“ ist der heutige Wert minus die Summe der Korrekturen. Weil die Fugen nicht genau im Kniezentrum liegen, kommen vom Winkel an der Fuge an mDLFW, mMPTW und mBA je nach Abstand nur etwa 90–95 % an (eigene geometrische Abschätzung). Das Rechenmodell berücksichtigt das nicht und rechnet die Dauer deshalb um etwa 5–10 % zu kurz.
+<br><br>
+<b>Eingaben.</b> Winkel, Fugenbreite und Knochenlänge aus der kalibrierten Ganzbein-Standaufnahme. Zielwerte vorbelegt nach Paley: mDLFW 88°, mMPTW 87° (normal jeweils 85–90°). Ohne eingetragene Länge rechnet der Rechner mit Durchschnittslängen am Wachstumsende: Femur 47,2 cm (Jungen) bzw. 43,6 cm (Mädchen), Tibia 37,3 bzw. 34,7 cm. Die Bein-Multiplikatoren stammen aus der App „Paley Growth“ (Paley et al., <i>J Bone Joint Surg Am</i> 2000). Sie sind hier geglättet: Der monatliche Längenzuwachs wird über 12 Monate gemittelt, weil die gerundeten Tabellenwerte sonst sprunghafte Zeiten ergeben. Vom Tabellenwert weicht der geglättete Multiplikator höchstens um 0,008 ab.
+<br><br>
+<b>Platte oder Schraube.</b> Höchstkorrektur, Dauer im Rechenmodell, Tabellen und Diagramme sind für beide gleich. Unter jedem Ergebnis steht zusätzlich die Dauer nach veröffentlichten Geschwindigkeiten (Tabelle unten). Sie sind Mittelwerte und berücksichtigen das Restwachstum nicht.
+<br><br>
+<b>Genauigkeit.</b> In der Übersicht von Wu et al. (22 Studien, überwiegend schwache Evidenz) lag die tatsächliche Korrekturgeschwindigkeit bei 55 % der ausgewerteten Einzelfälle außerhalb des vorhergesagten Bereichs: 46 % langsamer, 10 % schneller. Unsicherer ist die Vorhersage ab etwa 10 Jahren und bei nicht idiopathischen Fehlstellungen (z. B. Blount, Rachitis, Skelettdysplasie). Ab Beginn des Wachstumsschubs ist das Skelettalter vorzuziehen.
+<br><br>
+<b>Rebound.</b> Nach Entfernung des Implantats kann ein Teil der Fehlstellung zurückkehren, vor allem bei jüngeren Kindern und schneller Korrektur. Deshalb bis zum Wachstumsende kontrollieren. Ob und wie weit überkorrigiert wird, ist eine klinische Entscheidung; voreingestellt ist 0°.
+<br><br>
+Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und klinische Beurteilung.
+</div>
+
+<h2>Studienwerte zur Schraube (und Platte): Korrektur in Grad je Monat</h2>
+<table class="studies">
+  <thead><tr><th>Studie</th><th>Implantat</th><th>distaler Femur</th><th>proximale Tibia</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://doi.org/10.1097/00004694-199805000-00018">Métaizeau et al., J Pediatr Orthop 1998;18:363–9</a><small>Erstbeschreibung der Methode; keine Geschwindigkeit angegeben. 9 Achsfehlstellungen: Tibiofemoralwinkel im Mittel von 7,66° auf 0,86°.</small></td><td>Schraube</td><td>–</td><td>–</td></tr>
+    <tr><td><a href="https://doi.org/10.1097/bpo.0b013e318093f4f4">Khoury et al., J Pediatr Orthop 2007;27:623–8</a><small>30 Patienten mit Achskorrektur, 66 Fugen.</small></td><td>Schraube</td><td>0,75 ± 0,45</td><td>0,37 ± 0,34</td></tr>
+    <tr><td><a href="https://doi.org/10.1097/bpo.0b013e31817baab2">De Brauwer &amp; Moens, J Pediatr Orthop 2008;28:549–54</a><small>25 Patienten mit X-Beinen; keine Geschwindigkeit. Nach Entfernung bei einem Drittel Rückgang um 2°, bei einem Drittel weitere Korrektur um 2°.</small></td><td>Schraube / Klammer</td><td>–</td><td>–</td></tr>
+    <tr><td><a href="https://doi.org/10.1007/s11832-009-0203-8">Mesa &amp; Yamhure, J Child Orthop 2009;3:397–403</a><small>52 Patienten mit X-Beinen, Jugendliche; Tibiofemoralwinkel.</small></td><td>Schraube</td><td>0,73 ± 0,45</td><td>–</td></tr>
+    <tr><td><a href="https://doi.org/10.1097/bpo.0b013e3181e04b5d">Shin et al., J Pediatr Orthop 2010;30:588–93</a><small>23 Patienten mit Schraube; Geschwindigkeit nicht signifikant anders als mit Klammern (keine Zahlen in der Zusammenfassung).</small></td><td>Schraube / Klammer</td><td>–</td><td>–</td></tr>
+    <tr><td><a href="https://doi.org/10.1097/BPO.0000000000000821">Park et al., J Pediatr Orthop 2018;38:325–30</a><small>Idiopathische X-Beine, rückblickend; 33 Patienten. <b>Damit wird gerechnet.</b></small></td><td>Schraube</td><td>0,92</td><td>0,72</td></tr>
+    <tr><td><a href="https://doi.org/10.1097/BPO.0000000000000821">Park et al., dieselbe Studie</a><small>24 Patienten. <b>Damit wird gerechnet.</b></small></td><td>Platte</td><td>0,64</td><td>0,55</td></tr>
+    <tr><td><a href="https://doi.org/10.3390/jcm9124093">Lee et al., J Clin Med 2020;9:4093</a><small>35 Kinder, 64 Fugen; anatomischer Tibiofemoralwinkel. Femur schneller als Tibia.</small></td><td>Schraube</td><td colspan="2">X-Beine 1,15 · O-Beine 0,64 (Femur und Tibia zusammen)</td></tr>
+    <tr><td><a href="https://doi.org/10.1186/s12891-025-08540-z">Sabry et al., BMC Musculoskelet Disord 2025;26:355</a><small>Metaanalyse, 5 Vergleichsstudien, 473 Fugen.</small></td><td>Schraube gegen Platte</td><td colspan="2">Schraube schneller: am Femur um 0,21, insgesamt um 0,17</td></tr>
+    <tr><td><a href="https://doi.org/10.1097/BPO.0000000000003238">Gupta et al., J Pediatr Orthop 2026;46:511–9</a><small>Übersicht, 13 Studien. Vorsprung gegenüber der Platte statistisch nicht gesichert.</small></td><td>Schraube</td><td>0,64–1,3</td><td>0,52–0,86</td></tr>
+  </tbody>
+</table>
+<p class="legcap" style="text-align:left">Ausgewertet wurden nur die Zusammenfassungen, nicht die Volltexte. Die Studien messen unterschiedliche Winkel und Patientengruppen.</p>
+
+<footer>
+  <b>Kinderorthopädie im Emil-von-Behring-Krankenhaus</b> ·
+  <a href="mailto:beb-kinderorthopaedie@helios-gesundheit.de">beb-kinderorthopaedie@helios-gesundheit.de</a><br>
+  <span class="verline">Entwurf <b>v11</b></span>
+</footer>
+
+<script>
+// Bein-Multiplikatoren nach Paley (untere Extremität), monatsgenau ab 4 J 9 Mon.; wie im Hochwuchs-Rechner.
+const LIMB = {"m":{"start":57,"end":17,"tab":[1.855,1.843,1.832,1.82,1.807,1.793,1.78,1.767,1.753,1.74,1.728,1.717,1.705,1.693,1.682,1.67,1.662,1.653,1.645,1.637,1.628,1.62,1.612,1.603,1.595,1.587,1.578,1.57,1.562,1.553,1.545,1.537,1.528,1.52,1.512,1.503,1.495,1.487,1.478,1.47,1.462,1.453,1.445,1.437,1.428,1.42,1.413,1.407,1.4,1.393,1.387,1.38,1.373,1.367,1.36,1.353,1.347,1.34,1.335,1.33,1.325,1.32,1.315,1.31,1.305,1.3,1.295,1.29,1.285,1.28,1.273,1.267,1.26,1.253,1.247,1.24,1.237,1.233,1.23,1.227,1.223,1.22,1.213,1.207,1.2,1.193,1.187,1.18,1.177,1.173,1.17,1.167,1.163,1.16,1.155,1.15,1.145,1.14,1.135,1.13,1.125,1.12,1.115,1.11,1.105,1.1,1.097,1.093,1.09,1.087,1.083,1.08,1.077,1.073,1.07,1.067,1.063,1.06,1.057,1.053,1.05,1.047,1.043,1.04,1.037,1.033,1.03,1.027,1.023,1.02,1.018,1.017,1.015,1.013,1.012,1.01,1.01,1.01,1.01,1.01,1.01,1.01,1.008,1.007,1.005,1.003,1.002,1.0]},"w":{"start":57,"end":14,"tab":[1.7,1.687,1.673,1.66,1.647,1.633,1.62,1.607,1.593,1.58,1.568,1.557,1.545,1.533,1.522,1.51,1.502,1.493,1.485,1.477,1.468,1.46,1.455,1.45,1.445,1.44,1.435,1.43,1.42,1.41,1.4,1.39,1.38,1.37,1.363,1.357,1.35,1.343,1.337,1.33,1.323,1.317,1.31,1.303,1.297,1.29,1.285,1.28,1.275,1.27,1.265,1.26,1.253,1.247,1.24,1.233,1.227,1.22,1.215,1.21,1.205,1.2,1.195,1.19,1.185,1.18,1.175,1.17,1.165,1.16,1.155,1.15,1.145,1.14,1.135,1.13,1.125,1.12,1.115,1.11,1.105,1.1,1.095,1.09,1.085,1.08,1.075,1.07,1.067,1.063,1.06,1.057,1.053,1.05,1.047,1.043,1.04,1.037,1.033,1.03,1.027,1.023,1.02,1.017,1.013,1.01,1.008,1.007,1.005,1.003,1.002,1.0]}};
+// kappa: Anteil der Fuge am Längenwachstum des Knochens. meanLm: Durchschnittslänge am Wachstumsende (cm),
+// Werte nach Anderson/Green, wie in Wu et al. 2017 angegeben.
+const BONES = {
+  F: {title:'Distaler Femur', bone:'Femur', physis:'distale Femurfuge', at:'am distalen Femur', angle:'mDLFW', kappa:0.71, meanLm:{m:47.23, w:43.63}},
+  T: {title:'Proximale Tibia', bone:'Tibia', physis:'proximale Tibiafuge', at:'an der proximalen Tibia', angle:'mMPTW', kappa:0.57, meanLm:{m:37.29, w:34.65}}
+};
+const DEG = 57;                    // Winkel (°) = Wachstum / Fugenbreite × 57
+const MIN_AGE = 57/12;             // die Tabellen beginnen mit 4 Jahren 9 Monaten
+const SIDES = ['r','l'];
+const SIDE = {r:'rechtes Bein', l:'linkes Bein'};
+const Side = {r:'Rechtes Bein', l:'Linkes Bein'};
+const LEG_FIELDS = ['imp','sel','mode','angleF','angleT','hkaDev','hkaDir','widthF','widthT','lenF','lenT'];
+const COLORS = ['var(--signal)', '#B45309'];
+const IMPLANT = {plate:{one:'Platte', many:'Platten'}, screw:{one:'Schraube', many:'Schrauben'}};
+// Korrektur in Grad je Monat aus einer Vergleichsstudie: Park et al., J Pediatr Orthop 2018 (idiopathische X-Beine)
+const RATE = {plate:{F:0.64, T:0.55}, screw:{F:0.92, T:0.72}};
+// Kleinster und größter Wert für die Schraube über die Studien in der Tabelle unten (Khoury 2007, Gupta 2026)
+const SPAN = {screw:{F:[0.64, 1.3], T:[0.37, 0.86]}};
+
+const $ = id => document.getElementById(id);
+const DAY = 86400000, YEAR = 365.2425;
+let basis = 'Bone';   // Bone | Chron       — mit welchem Alter die Ergebnisse gerechnet werden
+let mode = 'age';     // age | dob          — wie das Lebensalter bestimmt wird
+let quest = 'now';    // now | at | last    — welche Frage Block 2 beantwortet
+
+function fmtAge(a){
+  const y = Math.floor(a), mo = Math.round((a-y)*12);
+  return mo===12 ? (y+1)+" J. 0 Mon." : y+" J. "+mo+" Mon.";
+}
+function parseDate(v){
+  if(!v) return null;
+  const d = new Date(v+"T00:00:00");
+  return isNaN(d) ? null : d;
+}
+function decimalAge(dob, exam){ return (exam - dob)/DAY/YEAR; }
+function ageToDate(dob, a){ return new Date(dob.getTime() + a*YEAR*DAY); }
+function fmtDate(d){ return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function isoDate(d){ return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+
+// Alterseingabe aus Jahres- und Monatsfeld; Monate über 11 laufen über
+function readAge(id){
+  const y = $(id+'Y').value.trim(), m = $(id+'M').value.trim();
+  if(y === '' && m === '') return null;
+  const yy = y === '' ? 0 : +y, mm = m === '' ? 0 : +m;
+  if(!isFinite(yy) || !isFinite(mm)) return null;
+  const a = yy + mm/12;
+  return a > 0 ? a : null;
+}
+function writeAge(id, a){
+  let y = Math.floor(a + 1e-9), m = Math.round((a - y)*12);
+  if(m >= 12){ y++; m -= 12; }
+  $(id+'Y').value = y;
+  $(id+'M').value = m;
+}
+
+// Aktuelles Alter je nach Modus, oder null bei ungültiger Eingabe
+function currentAge(){
+  if(mode === 'age') return readAge('age');
+  const dob = parseDate($('dob').value), exam = parseDate($('exam').value);
+  if(!dob || !exam || exam <= dob) return null;
+  return decimalAge(dob, exam);
+}
+
+// Glättung: Die gerundeten Tabellenwerte ergeben abwechselnd große und kleine Wachstumsschritte. Deshalb wird
+// der monatliche Zuwachs (in Anteilen der Endlänge) über 12 Monate gemittelt, an den Rändern gespiegelt.
+// Erster und letzter Tabellenwert bleiben erhalten, und das Wachstum wird nie negativ.
+function smooth(tab){
+  const p = tab.map(m => 1/m);
+  const v = p.slice(1).map((x, i) => x - p[i]), n = v.length;
+  const at = i => v[i < 0 ? -i-1 : i >= n ? 2*n-1-i : i];
+  let z = p[0];
+  return [tab[0], ...v.map((_, i) => {
+    let sum = (at(i-6) + at(i+6)) / 2;
+    for(let k=-5; k<=5; k++) sum += at(i+k);
+    z += sum / 12;
+    return 1/z;
+  })];
+}
+for(const sex in LIMB) LIMB[sex].tab = smooth(LIMB[sex].tab);
+
+// Multiplikator im Alter (Jahre); nach dem Ende der Tabelle ist das Wachstum abgeschlossen
+function mult(sex, age){
+  const d = LIMB[sex];
+  if(age >= d.end) return 1;
+  const x = age*12 - d.start;
+  if(x <= 0) return d.tab[0];
+  const i = Math.floor(x);
+  return i >= d.tab.length-1 ? d.tab[d.tab.length-1] : d.tab[i] + (x-i)*(d.tab[i+1]-d.tab[i]);
+}
+
+const num = id => { const v = $(id).value.trim(); return v === '' || !isFinite(+v) ? null : +v; };
+const deg = v => v.toFixed(1)+'°';
+const months = y => { const m = Math.round(y*12); return m < 1 ? 'unter 1 Mon.' : m+' Mon.'; };
+const impl = side => $('imp_'+side).value;
+const selected = side => { const v = $('sel_'+side).value; return v === 'FT' ? ['F','T'] : [v]; };
+const kind = v => v ? 'X-Bein (Valgus)' : 'O-Bein (Varus)';
+const plateSide = v => v ? 'medial (innen)' : 'lateral (außen)';
+const axisText = v => Math.abs(v) < 0.05 ? '0° (gerade)' : Math.abs(v).toFixed(1)+'° '+(v > 0 ? 'X-Bein' : 'O-Bein');
+
+// Gemessener Gelenkwinkel, oder null, wenn leer oder unplausibel
+function angle(bone, side){
+  const v = num('angle'+bone+'_'+side);
+  return v !== null && v >= 50 && v <= 130 ? v : null;
+}
+// Mechanische Beinachse in Grad, + = X-Bein: gemessen, sonst aus mMPTW − mDLFW berechnet
+function axis(side){
+  const dev = num('hkaDev_'+side);
+  if(dev !== null) return dev >= 0 && dev <= 40
+    ? {v: $('hkaDir_'+side).value === 'valgus' ? dev : -dev, computed:false} : null;
+  const f = angle('F', side), t = angle('T', side);
+  return f !== null && t !== null ? {v: t - f, computed:true} : null;
+}
+const dirOf = v => v >= 0 ? 'valgus' : 'varus';
+// Nach Eingabe der Gelenkwinkel die Richtung der berechneten Beinachse vorwählen
+function presetDir(side){
+  const a = axis(side);
+  if(a && a.computed) $('hkaDir_'+side).value = dirOf(a.v);
+}
+function copyLeg(to){
+  const from = to === 'r' ? 'l' : 'r';
+  for(const id of LEG_FIELDS) $(id+'_'+to).value = $(id+'_'+from).value;
+  run();
+}
+const hasInput = side => ['angleF','angleT','hkaDev'].some(id => $(id+'_'+side).value.trim() !== '');
+
+// Was ist an diesem Bein zu korrigieren? Eine Liste von Aufgaben; sie gilt für beide Alters-Spalten.
+// Gelenkwinkel: je Knochen eine eigene Aufgabe. Beinachse: eine Aufgabe für alle gewählten Fugen.
+function tasks(side){
+  const bones = selected(side), extra = num('extra') ?? 0;
+  if($('mode_'+side).value === 'axis'){
+    const t = {parts: bones, name: bones.map(k => BONES[k].title).join(' + ')};
+    const a = axis(side), target = num('axisTarget');
+    if(!a) return [{...t, msg:'mBA eintragen.'}];
+    if(target === null) return [{...t, msg:'Zielwert mBA eintragen.'}];
+    const d = Math.abs(a.v) - target;
+    return [d < 0.05 ? {...t, alpha:0} : {...t, valgus: a.v > 0, alpha:d+extra, dev:d, extra}];
+  }
+  return bones.map(k => {
+    const t = {parts:[k], name: BONES[k].title}, name = BONES[k].angle;
+    const raw = num('angle'+k+'_'+side), value = angle(k, side), target = num('target'+k);
+    if(raw === null) return {...t, msg: name+' eintragen.'};
+    if(value === null) return {...t, msg: 'Der '+name+' ist unplausibel.'};
+    if(target === null) return {...t, msg: 'Zielwert eintragen.'};
+    const d = Math.abs(value - target);
+    if(d < 0.01) return {...t, alpha:0};
+    // mDLFW ist außen gemessen, mMPTW innen: beim Femur bedeutet „zu klein“ X-Bein, bei der Tibia „zu groß“.
+    const valgus = k === 'F' ? value < target : value > target;
+    return {...t, valgus, alpha:d+extra, dev:d, extra, normal: value >= 85 && value <= 90};
+  });
+}
+
+// Was Grafik und Befundtext über ein Bein wissen müssen
+// Dauer nach den Studienwerten; bei zwei Fugen addieren sich die Geschwindigkeiten
+function litHtml(t, side, t0, at, end, model){
+  const kind = impl(side), sum = f => t.parts.reduce((s, k) => s + f(k), 0);
+  const rate = sum(k => RATE[kind][k]), dur = t.alpha / rate / 12;
+  let h = '<div class="lit">Nach Studienwert ('+IMPLANT[kind].one+'): <b class="dur">rund '+months(dur)+'</b>';
+  if(t0 + dur <= end) h += ' · entfernen mit <b>'+at(t0 + dur)+'</b>';
+  h += '<span>'+rate.toFixed(2)+'° je Monat (Park 2018)</span>';
+  if(SPAN[kind]) h += '<span>Spanne der Studien: '+months(t.alpha / sum(k => SPAN[kind][k][1]) / 12)
+    + ' bis '+months(t.alpha / sum(k => SPAN[kind][k][0]) / 12)+'</span>';
+  if(model > dur * 1.25) h += '<span class="warnline">Das Rechenmodell kommt auf '+months(model)+', weil das Wachstum nachlässt. Der Studienwert berücksichtigt das nicht.</span>';
+  if(t0 + dur > end) h += '<span class="warnline">Länger als das verbleibende Wachstum ('+months(end - t0)+').</span>';
+  if(!t.valgus) h += '<span class="warnline">Park untersuchte nur X-Beine.'
+    + (kind === 'screw' ? ' Bei Lee 2020 korrigierten O-Beine mit Schraube langsamer.' : ' Für O-Beine ist der Wert nicht belegt.') + '</span>';
+  return h + '</div>';
+}
+
+function legView(side, list){
+  const d = {F:0, T:0}, plate = {F:0, T:0};          // plate: +1 innen, -1 außen
+  let change = 0;
+  for(const t of list){
+    if(t.msg || !(t.alpha > 0)) continue;
+    const sign = t.valgus ? 1 : -1;
+    change += sign * t.alpha;
+    for(const k of t.parts){ d[k] = sign * t.dev / t.parts.length; plate[k] = sign; }
+  }
+  const a = axis(side);
+  return {d, plate, imp: impl(side), bones: selected(side), hka: a ? a.v : null, computed: !!a && a.computed,
+          after: !a || list.some(t => t.msg) ? null : a.v - change};
+}
+
+function findingHtml(side, list, v){
+  const name = '<span class="sidetag">'+Side[side]+'</span>';
+  const parts = list.map(t => {
+    if(t.msg) return '<span class="muted">'+(list.length > 1 ? t.name+': ' : '')+t.msg+'</span>';
+    if(t.alpha === 0) return (list.length > 1 ? t.name+': ' : t.name+', ')+'keine Korrektur nötig.';
+    let text = '<b>' + kind(t.valgus) + ' ' + t.parts.map(k => BONES[k].at).join(' und ') + ': '
+      + IMPLANT[impl(side)][t.parts.length > 1 ? 'many' : 'one'] + ' ' + plateSide(t.valgus) + ', ' + deg(t.alpha)
+      + (t.parts.length > 1 ? ' zusammen' : '') + '.</b>';
+    if(t.extra > 0) text += ' ('+deg(t.dev)+' Abweichung + '+deg(t.extra)+' Überkorrektur)';
+    if(t.normal) text += ' <span class="muted">Winkel liegt im Normbereich.</span>';
+    return text;
+  });
+  let h = '<p>'+name+': '+parts.join(' ')+'</p>';
+  if(v.hka !== null) h += '<p>Beinachse <b>'+axisText(v.hka)+'</b>'
+    + (v.after !== null ? ' → nach Korrektur rund <b>'+axisText(v.after)+'</b>' : '')
+    + (v.computed ? ' <span class="muted">(aus mMPTW − mDLFW berechnet, ohne Gelenkspaltwinkel)</span>' : '') + '</p>';
+  if(list.length === 2 && list.every(t => t.alpha > 0) && list[0].valgus !== list[1].valgus)
+    h += '<p class="warnline">Gegenläufige Korrektur: ein Implantat innen, eines außen. Weil beide Fugen verschieden schnell korrigieren, Achse und Gelenklinie kontrollieren.</p>';
+  // Hinweis, wenn ein auffälliger Winkel an einem Knochen ohne gewählte Platte liegt
+  for(const k of ['F','T']){
+    const value = angle(k, side);
+    if($('mode_'+side).value === 'joint' && !selected(side).includes(k) && value !== null && (value < 85 || value > 90))
+      h += '<p class="warnline">'+BONES[k].angle+' '+deg(value)+' liegt außerhalb der Norm, '+BONES[k].at+' ist aber kein Implantat gewählt.</p>';
+  }
+  return h;
+}
+
+// Die beiden Spalten: links Skelettalter, rechts Lebensalter. Kalenderdaten gibt es nur rechts.
+const COLS = [
+  { key:'Bone', axis:'Skelettalter beim Einbau (Jahre)',
+    missing: () => 'Skelettalter eintragen.',
+    age: () => readAge('bone'),
+    dates: () => false,
+    opAge: () => readAge('opageBone') },
+  { key:'Chron', axis:'Lebensalter beim Einbau (Jahre)',
+    missing: () => mode === 'dob' ? 'Geburts- und Untersuchungsdatum eintragen.' : 'Lebensalter eintragen.',
+    age: currentAge,
+    dates: () => mode === 'dob',
+    opAge: () => {
+      if(mode !== 'dob') return readAge('opage');
+      const dob = parseDate($('dob').value), od = parseDate($('opdate').value);
+      return dob && od ? decimalAge(dob, od) : null;
+    } }
+];
+
+// Wachstum einer Spalte: je gewähltem Knochen Restwachstum und erreichbare Korrektur
+function growth(col, sex, side){
+  const age = col.age();
+  if(age === null || !isFinite(age)) return {msg: col.missing()};
+  if(age < MIN_AGE - 0.001) return {msg: 'Die Tabellen beginnen bei 4 Jahren 9 Monaten.'};
+  const end = LIMB[sex].end, bone = {};
+  for(const k of selected(side)){
+    const b = BONES[k], len = num('len'+k+'_'+side), width = num('width'+k+'_'+side);
+    if(len !== null && (len < 10 || len > 60)) return {msg: 'Die '+b.bone+'länge ist unplausibel.'};
+    if(width !== null && (width < 2 || width > 12)) return {msg: 'Die Fugenbreite ('+b.bone+') ist unplausibel.'};
+    const Lm = len !== null ? len * mult(sex, age) : b.meanLm[sex];
+    const left = a => a >= end ? 0 : b.kappa * Lm * (1 - 1/mult(sex, a));   // Wachstum an der Fuge ab Alter a (cm)
+    bone[k] = {Lm, width, measured: len !== null, left, max: a => left(a) / width * DEG};
+  }
+  return {age, end, bone};
+}
+
+const hasWidth = (g, t) => t.parts.every(k => g.bone[k].width !== null);
+// höchstens erreichbare Korrektur (°) einer Aufgabe bei Einbau im Alter a
+const avail = (g, t, a) => t.parts.reduce((sum, k) => sum + g.bone[k].max(a), 0);
+// Alter, in dem bei Einbau mit t0 die Korrektur alpha erreicht ist
+function done(g, t, t0, alpha){
+  const start = avail(g, t, t0);
+  if(start < alpha - 1e-9) return null;
+  let lo = t0, hi = Math.max(t0, g.end);
+  for(let i=0;i<50;i++){ const mid = (lo+hi)/2; if(start - avail(g, t, mid) >= alpha) hi = mid; else lo = mid; }
+  return hi;
+}
+// spätestes Alter, in dem noch alpha Grad möglich sind
+function latest(g, t, alpha){
+  if(avail(g, t, MIN_AGE) < alpha) return null;
+  let lo = MIN_AGE, hi = g.end;
+  for(let i=0;i<50;i++){ const mid = (lo+hi)/2; if(avail(g, t, mid) >= alpha) lo = mid; else hi = mid; }
+  return lo;
+}
+
+function progHtml(g, side){
+  const head = '<div class="out-lab">Noch möglich bei Einbau heute</div>';
+  if(g.msg) return head + '<div class="out-detail">'+g.msg+'</div>';
+  const keys = selected(side), two = keys.length > 1;
+  let h = head;
+  if(two && $('mode_'+side).value === 'axis' && keys.every(k => g.bone[k].width !== null))
+    h += '<span class="out-val">'+deg(avail(g, {parts:keys}, g.age))+'</span><span class="out-cap">zusammen höchstens korrigierbar</span>';
+  h += keys.map(k => {
+    const b = BONES[k], x = g.bone[k], rest = x.left(g.age);
+    let part = '<div class="task">' + (two ? '<h4>'+b.title+'</h4>' : '');
+    if(x.width === null) part += '<div class="out-detail">Für die Gradzahl die Fugenbreite eintragen.</div>';
+    else part += '<span class="out-val'+(two ? ' sm' : '')+'">'+deg(x.max(g.age))+'</span><span class="out-cap">höchstens korrigierbar</span>';
+    part += '<div class="out-detail">Restwachstum '+b.physis+' <b>'+rest.toFixed(1)+'\u00a0cm</b></div>'
+      + '<div class="out-detail">'+b.bone+' bei Wachstumsende '+x.Lm.toFixed(1)+'\u00a0cm'
+      + (x.measured ? '' : ' <b>(Durchschnitt, keine Länge eingetragen)</b>')+'</div>';
+    return part + '</div>';
+  }).join('');
+  if(keys.every(k => g.bone[k].left(g.age) <= 0)) h += '<div class="out-verdict">Laut Tabelle ist das Wachstum abgeschlossen.</div>';
+  return h;
+}
+
+// „davon Femur a°, Tibia b°“ bei gemeinsamer Korrektur an zwei Fugen
+function split(g, t, from, to){
+  if(t.parts.length < 2) return '';
+  return '<div class="out-detail">davon '+t.parts.map(k =>
+    BONES[k].bone+' <b>'+deg(g.bone[k].max(from) - g.bone[k].max(to))+'</b>').join(' · ')+'</div>';
+}
+
+// Block 2: eine Aufgabe in einer Spalte
+function taskHtml(col, g, t, t0, at, dates, side){
+  const none = msg => '<div class="out-detail">'+msg+'</div>';
+  if(t.msg) return none(t.msg);
+  if(t.alpha === 0) return none('Keine Korrektur nötig.');
+  if(!hasWidth(g, t)) return none('Fugenbreite eintragen.');
+
+  if(quest === 'last'){
+    const tl = latest(g, t, t.alpha);
+    let h = '<div class="out-lab">Spätester Einbau für '+deg(t.alpha)+'</div>';
+    if(tl === null) return h + '<span class="out-val blocked sm">nicht erreichbar</span><span class="out-cap">auch bei frühem Einbau nicht</span>';
+    h += '<span class="out-val sm">'+at(tl)+'</span>'
+       + '<span class="out-cap">rechnerisch spätestens'+(dates ? ' · '+fmtAge(tl) : '')
+       + (col.key === 'Bone' ? ' (Skelettalter, kein Datum)' : '')+'</span>'
+       + split(g, t, tl, g.end)
+       + '<div class="out-detail">Die '+IMPLANT[impl(side)].one+' bliebe dann bis zum Wachstumsende ('+months(g.end - tl)+').</div>';
+    return h + (tl < g.age - 1/24
+      ? '<div class="out-verdict warn">Dieser Zeitpunkt ist vorbei. Bei Einbau sofort sind noch höchstens '+deg(avail(g, t, g.age))+' möglich.</div>'
+      : '<div class="out-verdict">Spielraum ab heute: '+months(Math.max(0, tl - g.age))
+        +' Nicht ausreizen: die Korrektur läuft oft langsamer als berechnet.</div>');
+  }
+
+  if(avail(g, t, t0) <= 0)
+    return '<span class="out-val blocked">—</span><span class="out-cap">Wachstum abgeschlossen</span>'
+      + '<div class="out-verdict">Eine Wachstumslenkung ist nicht mehr möglich.</div>';
+  const t1 = done(g, t, t0, t.alpha);
+  if(t1 === null)
+    return '<span class="out-val blocked sm">reicht nicht</span><span class="out-cap">keine vollständige Korrektur</span>'
+      + '<div class="out-detail">Höchstens <b>'+deg(avail(g, t, t0))+'</b> bis zum Wachstumsende, es fehlen <b>'
+      + deg(t.alpha - avail(g, t, t0))+'</b>.</div>';
+  const dur = t1 - t0, rate = t.alpha / dur;
+  const growthNeed = t.parts.length === 1
+    ? ' · nötiges Wachstum an der Fuge <b>'+(t.alpha * g.bone[t.parts[0]].width / DEG).toFixed(1)+'\u00a0cm</b>' : '';
+  return '<div class="out-pair">'
+    + '<div><span class="out-val">'+months(dur)+'</span><span class="out-cap">Dauer bis zur vollen Korrektur</span></div>'
+    + '<div><span class="out-val sm">'+at(t1)+'</span><span class="out-cap">'
+    + IMPLANT[impl(side)][t.parts.length > 1 ? 'many' : 'one']+' entfernen (rechnerisch)'
+    + (col.key === 'Bone' ? ', Skelettalter' : (dates ? ' · '+fmtAge(t1) : ', Lebensalter'))+'</span></div>'
+    + '</div>'
+    + split(g, t, t0, t1)
+    + '<div class="out-detail">im Mittel <b>'+deg(rate)+'</b> pro Jahr'+growthNeed+'</div>'
+    + litHtml(t, side, t0, at, g.end, dur);
+}
+
+// Block 2: Ergebnis einer Spalte
+function result(col, g, list, side){
+  const none = msg => ({html: '<div class="out-detail">'+msg+'</div>', t0:null});
+  if(g.msg) return none(g.msg);
+  const dob = parseDate($('dob').value);
+  const dates = col.dates() && !!dob;
+  const at = a => dates ? fmtDate(ageToDate(dob, a)) : fmtAge(a);
+
+  let t0 = null, head = '';
+  if(quest !== 'last'){
+    t0 = quest === 'now' ? g.age : col.opAge();
+    if(t0 === null) return none(col.dates() ? 'Einbaudatum eintragen.' : 'Einbaualter eintragen.');
+    if(t0 < MIN_AGE - 0.001) return none('Die Tabellen beginnen bei 4 Jahren 9 Monaten.');
+    head = '<div class="out-lab">Einbau ' + (quest === 'now'
+      ? 'sofort' + (dates ? ' ('+fmtDate(parseDate($('exam').value))+')' : ', '+fmtAge(t0))
+      : (dates ? 'am '+at(t0) : 'mit '+fmtAge(t0))) + '</div>';
+  }
+  const two = list.length > 1;
+  let h = head + list.map(t => {
+    const title = two ? '<h4>'+t.name+(t.alpha > 0 ? ' · '+IMPLANT[impl(side)].one+' '+plateSide(t.valgus) : '')+'</h4>' : '';
+    return '<div class="task">' + title + taskHtml(col, g, t, t0, at, dates, side) + '</div>';
+  }).join('');
+
+  if(quest === 'last' && two && list.every(t => t.alpha > 0 && hasWidth(g, t))){
+    const both = list.map(t => latest(g, t, t.alpha));
+    if(both.every(x => x !== null))
+      h += '<div class="out-verdict">Beide Implantate in einem Eingriff: spätestens <b>'+at(Math.min(...both))+'</b></div>';
+  }
+  if(t0 !== null && t0 < g.age - 0.02)
+    h += '<div class="out-verdict warn">Dieser Zeitpunkt liegt vor dem heutigen Alter ('+fmtAge(g.age)+').</div>';
+  return {html: h, t0};
+}
+
+function flagsHtml(g, t0){
+  if(g.msg || t0 === null || t0 >= g.end) return '';
+  return t0 > g.end - 1
+    ? '<div class="flag">Der Zeitpunkt liegt nah am Wachstumsabschluss: wenig Restwachstum, der Fehler ist entsprechend groß.</div>'
+    : '';
+}
+
+const shortName = t => t.parts.map(k => BONES[k].bone).join(' + ');
+
+function tableHead(series){
+  const one = series.length === 1, single = one && series[0].parts.length === 1;
+  return '<tr><th>Alter</th>' + (single ? '<th>Wachstum Fuge (cm)</th>' : '')
+    + series.map(t => one
+        ? '<th>max. Korrektur</th><th>Dauer (Mon.)</th>'
+        : '<th>'+shortName(t)+' max.</th><th>'+shortName(t)+' Mon.</th>').join('') + '</tr>';
+}
+
+function tableHtml(g, t0, series, from){
+  const rows = [], single = series.length === 1 && series[0].parts.length === 1;
+  for(let a = from; a <= g.end + 0.001; a += 0.5) rows.push(a);
+  return rows.map(a => {
+    const cls = [
+      t0 !== null && Math.abs(a-t0) < 0.25 ? 'hit' : '',
+      a < g.age-0.25 ? 'past' : '',
+      Math.abs(a-g.age) <= 0.25 ? 'today' : ''
+    ].filter(Boolean).join(' ');
+    return '<tr class="'+cls+'"><td>'+a.toFixed(1)+'</td>'
+      + (single ? '<td>'+g.bone[series[0].parts[0]].left(a).toFixed(1)+'</td>' : '')
+      + series.map(t => {
+          const t1 = t.alpha > 0 ? done(g, t, a, t.alpha) : null;
+          return '<td>'+deg(avail(g, t, a))+'</td><td>'+(t1 === null ? '—' : Math.round((t1-a)*12))+'</td>';
+        }).join('') + '</tr>';
+  }).join('');
+}
+
+function run(){
+  const sex = $('sex').value;
+
+  if(mode === 'dob'){
+    const chron = currentAge(), exam = parseDate($('exam').value), dv = $('derived');
+    if(chron === null){
+      dv.className = 'derived bad';
+      dv.innerHTML = 'Beide Daten eintragen; das Untersuchungsdatum muss nach dem Geburtsdatum liegen.';
+    } else {
+      dv.className = 'derived';
+      dv.innerHTML = 'Chronologisches Alter am '+fmtDate(exam)+': <b>'+fmtAge(chron)+'</b>';
+    }
+  }
+
+  const lists = {}, views = {};
+  for(const side of SIDES){
+    lists[side] = tasks(side);
+    views[side] = legView(side, lists[side]);
+    document.querySelectorAll('.impbtn[data-side="'+side+'"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.imp === impl(side)));
+    // nur die Felder der gewählten Knochen zeigen
+    document.querySelectorAll('#panel_'+side+' [data-need]').forEach(el => {
+      el.hidden = !selected(side).includes(el.dataset.need);
+    });
+    document.querySelector('.copy[data-to="'+side+'"]').disabled = !hasInput(side === 'r' ? 'l' : 'r');
+    // ohne Messwert steht die berechnete Beinachse blass im Feld
+    const dev = $('hkaDev_'+side), a = axis(side);
+    dev.placeholder = a && a.computed && $('hkaDir_'+side).value === dirOf(a.v) ? Math.abs(a.v).toFixed(1) : '';
+  }
+  const used = SIDES.filter(hasInput);
+  $('finding').innerHTML = used.length
+    ? used.map(side => findingHtml(side, lists[side], views[side])).join('')
+    : '<span class="muted">Die gemessenen Winkel neben der Grafik eintragen.</span>';
+  drawLegs(views);
+
+  const col = COLS.find(c => c.key === basis);
+  const res = SIDES.map(side => {
+    const list = lists[side];
+    const given = hasInput(side) || ['widthF','widthT','lenF','lenT'].some(id => $(id+'_'+side).value.trim() !== '');
+    const g = given ? growth(col, sex, side) : {msg: 'Keine Werte eingetragen.'};
+    const o = given ? result(col, g, list, side) : {html: '', t0: null};
+    $('prog_'+side).innerHTML  = progHtml(g, side);
+    $('res_'+side).innerHTML   = o.html;
+    $('flags_'+side).innerHTML = flagsHtml(g, o.t0);
+    for(const id of ['pick_','prog_','res_']){
+      $(id+side).classList.toggle('imp-plate', impl(side) === 'plate');
+      $(id+side).classList.toggle('imp-screw', impl(side) === 'screw');
+    }
+    const series = g.msg ? [] : list.filter(t => hasWidth(g, t));
+    return {side, col, g, t0: o.t0, series};
+  });
+
+  // Tabellen und Diagramme: gleicher Altersbereich und gleiche Skala
+  const ok = res.filter(x => !x.g.msg);
+  const from = Math.max(5, Math.min(10, ...ok.map(x => Math.floor(x.g.age*2)/2)));
+  const cands = ok.flatMap(x => x.series.flatMap(t => [avail(x.g, t, from), t.alpha || 0]));
+  const yMax = Math.max(0, ...cands) * 1.12 || 1;
+  res.forEach(x => {
+    const table = $('tbl_'+x.side), svg = $('chart_'+x.side);
+    const show = x.series.length > 0;
+    table.querySelector('thead').innerHTML = show ? tableHead(x.series) : '';
+    table.querySelector('tbody').innerHTML = show ? tableHtml(x.g, x.t0, x.series, from) : '';
+    if(show) drawChart(svg, x, from, yMax);
+    else svg.innerHTML = '';
+  });
+}
+
+// ── Diagramm ──────────────────────────────────────────────
+function drawChart(svg, x, x0, yMax){
+  const {g: gr, t0, col, series} = x, age0 = gr.age, x1 = gr.end;
+  const W=380,H=230, L=36,R=8,T=12,B=28;
+  if(x1 <= x0){ svg.innerHTML = ''; return; }
+  const X = a => L + (a-x0)/(x1-x0)*(W-L-R);
+  const Y = v => T + (1 - Math.min(v,yMax)/yMax)*(H-T-B);
+  const two = series.length > 1;
+
+  let g='';
+  for(let a=Math.ceil(x0); a<=x1; a+=1){
+    g += `<line x1="${X(a)}" y1="${T}" x2="${X(a)}" y2="${H-B}" stroke="var(--grid)" stroke-width="1"/>`;
+    g += `<text class="axis-label" x="${X(a)}" y="${H-B+14}" text-anchor="middle">${a}</text>`;
+  }
+  const step = [1,2,5,10,20,25,50].find(s => yMax/s <= 6) || 100;
+  for(let v=0; v<=yMax; v+=step){
+    g += `<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="${v===0?'var(--grid-major)':'var(--grid)'}" stroke-width="1"/>`;
+    g += `<text class="axis-label" x="${L-6}" y="${Y(v)+3.5}" text-anchor="end">${v}</text>`;
+  }
+  g += `<text class="axis-label" x="${L-6}" y="${T-2}" text-anchor="end">Grad</text>`;
+  g += `<text class="axis-label" x="${W-R}" y="${H-B+24}" text-anchor="end">${col.axis}</text>`;
+
+  series.forEach((t, i) => {
+    const color = COLORS[i];
+    if(t.alpha > 0 && t.alpha <= yMax){
+      g += `<line x1="${L}" y1="${Y(t.alpha)}" x2="${W-R}" y2="${Y(t.alpha)}" stroke="${two ? color : 'var(--ink)'}" stroke-width="1" stroke-dasharray="3 3"/>`;
+      g += `<text class="axis-label" x="${i ? L+4 : W-R-4}" y="${Y(t.alpha) - 5}" text-anchor="${i ? 'start' : 'end'}">Bedarf ${deg(t.alpha)}</text>`;
+    }
+    const pts=[];
+    for(let a=x0; a<=x1+0.001; a+=0.1) pts.push(`${X(a).toFixed(1)},${Y(avail(gr, t, a)).toFixed(1)}`);
+    g += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    if(age0 >= x0 && age0 <= x1) g += `<circle cx="${X(age0)}" cy="${Y(avail(gr, t, age0))}" r="3.5" fill="var(--ink)"/>`;
+    if(t0 !== null && t0 >= x0 && t0 <= x1) g += `<circle cx="${X(t0)}" cy="${Y(avail(gr, t, t0))}" r="4.5" fill="${color}"/>`;
+    if(two) g += `<line x1="${W-92}" y1="${T+4+i*13}" x2="${W-76}" y2="${T+4+i*13}" stroke="${color}" stroke-width="2.5"/>`
+               + `<text class="axis-label" x="${W-71}" y="${T+8+i*13}">${shortName(t)}</text>`;
+  });
+
+  if(age0 >= x0 && age0 <= x1){
+    const anchor = X(age0) > W-90 ? 'end' : 'start';
+    g += `<line x1="${X(age0)}" y1="${T}" x2="${X(age0)}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+    g += `<text class="axis-label" x="${X(age0)+(anchor==='end'?-5:5)}" y="${H-B-6}" text-anchor="${anchor}">heute</text>`;
+  }
+  svg.innerHTML = g;
+}
+
+// ── Schema beider Beine ───────────────────────────────────
+// Gezeichnet wird ein rechtes Bein (innen rechts); das linke ist sein Spiegelbild. Winkel: + = X-Bein.
+function legShape(v){
+  const rad = x => Math.sign(x) * Math.min(Math.abs(x)*1.2, 20) * Math.PI/180;
+  let dF = rad(v.d.F), dT = rad(v.d.T);
+  let total = dF + dT;
+  if(v.hka !== null){
+    total = rad(v.hka);
+    if(!v.plate.F) dF = v.plate.T ? total - dT : total/2;
+  }
+  const thF = total/2, thJ = thF - dF, thT = -total/2;
+  const along = th => [Math.sin(th), Math.cos(th)];   // Richtung Hüfte → Sprunggelenk
+  const cross = th => [Math.cos(th), -Math.sin(th)];  // quer dazu, + = innen
+  const add = (p, u, k) => [p[0]+u[0]*k, p[1]+u[1]*k];
+  const L = 150, hip = [100, 28];
+  const knee = add(hip, along(thF), L), ankle = add(knee, along(thT), L);
+  const F = (s, off) => add(add(knee, along(thF), -s), cross(thF), off);   // Punkt am Femur, s = Abstand vom Knie
+  const T = (s, off) => add(add(knee, along(thT), s), cross(thT), off);    // Punkt an der Tibia
+  const J = (s, off) => add(add(knee, along(thJ), s), cross(thJ), off);    // Punkt entlang der Gelenklinie
+  const P = p => p[0].toFixed(1)+' '+p[1].toFixed(1);
+  const bone = 'fill="#EFE8D8" stroke="#8B816F" stroke-width="1" stroke-linejoin="round"';
+  const shift = s => -22 * Math.min(1, Math.max(0, (s-30)/80));           // der Schaft liegt oben außen der Achse
+
+  // Femur in einem Zug: Kondylen, Schaft, kleiner Rollhügel, Schenkelhals (rund 130° zum Schaft),
+  // großer Rollhügel; darauf der Kopf
+  let g = `<path d="M${P(J(-3,25))} Q${P(J(-14,29))} ${P(J(-23,23))} Q${P(F(34,11))} ${P(F(52, shift(52)+9))}`
+        + ` C${P(F(72, shift(72)+8))} ${P(F(90, shift(90)+7.5))} ${P(F(106, shift(106)+7.5))}`
+        + ` Q${P(F(111,-10))} ${P(F(115,-10.5))} Q${P(F(120,-11))} ${P(F(121,-15.5))}`         // kleiner Rollhügel
+        + ` C${P(F(131,-16))} ${P(F(136,-11))} ${P(F(139.5,-2.5))}`    // Unterrand Schenkelhals
+        + ` L${P(F(153,-5))} L${P(F(149,-11))}`                                           // (unter dem Kopf)
+        + ` C${P(F(144,-14))} ${P(F(140.5,-18.5))} ${P(F(141,-23))}`                  // Oberrand Schenkelhals
+        + ` C${P(F(146,-23.5))} ${P(F(153,-25))} ${P(F(153,-29.5))}`                        // Spitze großer Rollhügel
+        + ` C${P(F(153,-35))} ${P(F(144,-36))} ${P(F(134,-34))}`
+        + ` C${P(F(124,-32))} ${P(F(112, shift(112)-9))} ${P(F(98, shift(98)-8))}`
+        + ` L${P(F(52, shift(52)-9))} Q${P(F(34,-11))} ${P(J(-23,-23))} Q${P(J(-14,-29))} ${P(J(-3,-25))}`
+        + ` Q${P(J(2,-12))} ${P(J(-6,0))} Q${P(J(2,12))} ${P(J(-3,25))} Z" ${bone}/>`
+        + `<circle cx="${hip[0]}" cy="${hip[1]}" r="11" ${bone}/>`
+  // Wadenbein außen, dann Schienbein
+        + `<path d="M${P(T(27,-20))} Q${P(T(40,-16))} ${P(T(60,-15))} L${P(T(152,-15))}" stroke="#8B816F" stroke-width="6" stroke-linecap="round" fill="none"/>`
+        + `<path d="M${P(T(27,-20))} Q${P(T(40,-16))} ${P(T(60,-15))} L${P(T(152,-15))}" stroke="#EFE8D8" stroke-width="4" stroke-linecap="round" fill="none"/>`
+        + `<path d="M${P(J(3,-24))} L${P(J(3,24))} Q${P(J(12,27))} ${P(J(21,22))} Q${P(T(34,10))} ${P(T(54,7.5))}`
+        + ` L${P(T(130,7.5))} Q${P(T(143,9))} ${P(T(147,12))} L${P(T(156,9))} L${P(T(149,3))} L${P(T(148,-10))}`
+        + ` Q${P(T(140,-7))} ${P(T(128,-7))} L${P(T(54,-7.5))} Q${P(T(34,-10))} ${P(J(21,-22))} Q${P(J(12,-27))} ${P(J(3,-24))} Z" ${bone}/>`
+  // mechanische Achse: Hüftkopfmitte bis Sprunggelenkmitte
+        + `<path d="M${P(hip)} L${P(ankle)}" stroke="var(--alert)" stroke-width="1" stroke-dasharray="4 3" fill="none"/>`
+        + `<circle cx="${hip[0]}" cy="${hip[1]}" r="2" fill="var(--alert)"/><circle cx="${ankle[0]}" cy="${ankle[1]}" r="2" fill="var(--alert)"/>`;
+
+  // Achswinkel: Femurachse (über das Knie verlängert) gegen Tibiaachse
+  if(v.hka !== null && Math.abs(v.hka) >= 0.05){
+    const R = 44, a = add(knee, along(thF), R), b = add(knee, along(thT), R);
+    g += `<path d="M${P(hip)} L${P(knee)} L${P(ankle)} M${P(knee)} L${P(add(knee, along(thF), R+14))}" stroke="var(--ink)" stroke-width="0.9" fill="none"/>`
+       + `<path d="M${P(a)} A${R} ${R} 0 0 ${thF > thT ? 1 : 0} ${P(b)}" stroke="var(--ink)" stroke-width="2" fill="none"/>`;
+  }
+
+  for(const [k, at] of [['F', -23], ['T', 21]]){
+    const used = v.bones.includes(k), half = k === 'F' ? 23 : 22;
+    g += `<path d="M${P(J(at,-half))} Q${P(J(at + (k==='F'?3:-3), 0))} ${P(J(at,half))}" fill="none" `
+       + (used ? 'stroke="var(--signal)" stroke-width="2.4" stroke-dasharray="4 2"' : 'stroke="#B5AB98" stroke-width="1.4"') + '/>';
+    const side = v.plate[k];
+    if(!side) continue;
+    if(v.imp === 'screw'){
+      // eine Schraube von der Metaphyse schräg über die Fuge in die Epiphyse (schematisch)
+      const a = k === 'F' ? J(at-18, side*10) : J(at+18, side*9);
+      const b = k === 'F' ? J(at+14, side*(half-5)) : J(at-13, side*(half-5));
+      const len = Math.hypot(b[0]-a[0], b[1]-a[1]), u = [(b[0]-a[0])/len, (b[1]-a[1])/len], n = [-u[1], u[0]];
+      g += `<path class="screw" d="M${P(a)} L${P(b)}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`
+         + `<path d="M${P(add(a,n,4))} L${P(add(a,n,-4))}" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>`;
+      for(const back of [1.5, 5, 8.5]){
+        const q = add(b, u, -back);
+        g += `<path d="M${P(add(q,n,2.8))} L${P(add(q,n,-2.8))}" stroke="var(--ink)" stroke-width="1"/>`;
+      }
+    } else {
+      // Platte über der Fuge, je eine Schraube ober- und unterhalb
+      const x = side*(half+2);
+      for(const s of [at-8, at+8]) g += `<path d="M${P(J(s,x))} L${P(J(s, x-side*15))}" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>`;
+      g += `<path class="plate" d="M${P(J(at-9,x))} L${P(J(at+9,x))}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;
+    }
+    // Gegenseite: hier wächst die Fuge weiter
+    const o = -side*(half+10);
+    g += `<path d="M${P(J(at-9,o))} L${P(J(at+9,o))} M${P(J(at-5,o-2.8))} L${P(J(at-9,o))} L${P(J(at-5,o+2.8))}`
+       + ` M${P(J(at+5,o-2.8))} L${P(J(at+9,o))} L${P(J(at+5,o+2.8))}" fill="none" stroke="var(--signal)" stroke-width="1.3" stroke-linecap="round"/>`;
+  }
+  return {g, knee};
+}
+
+function drawLegs(views){
+  const label = (x, y, text, size, anchor, extra='fill="var(--muted)"') =>
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" text-anchor="${anchor}" ${extra}>${text}</text>`;
+  const MIRROR = 330;                                 // linkes Bein: an x = 165 gespiegelt
+  const strong = 'fill="var(--ink)" font-weight="600"';
+  let all = '';
+  for(const key of SIDES){
+    const v = views[key], shape = legShape(v), mid = key === 'r' ? 100 : MIRROR - 100;
+    let h = (key === 'r' ? shape.g : `<g transform="translate(${MIRROR},0) scale(-1,1)">${shape.g}</g>`)
+          + label(mid, 364, key === 'r' ? 'rechts' : 'links', 13, 'middle', 'fill="var(--ink)"');
+    if(v.hka === null) h += label(mid, 381, 'Achse: keine Angabe', 11.5, 'middle');
+    else {
+      const x = shape.knee[0] - 29;
+      h += label(key === 'r' ? x : MIRROR - x, shape.knee[1] + 52, Math.abs(v.hka).toFixed(1)+'°', 13, 'middle', strong);
+      h += label(mid, 381, axisText(v.hka), 13, 'middle', strong);
+      if(v.after !== null) h += label(mid, 397, 'danach '+axisText(v.after), 11.5, 'middle');
+    }
+    all += `<g>${h}</g>`;
+  }
+  $('legAll').setAttribute('viewBox', '30 2 270 406');
+  $('legAll').innerHTML = all;
+}
+
+// ── Umschalter ────────────────────────────────────────────
+function showOpInput(){
+  $('inBone').hidden  = !(quest === 'at' && basis === 'Bone');
+  $('inChron').hidden = !(quest === 'at' && basis === 'Chron');
+}
+function setBasis(b){
+  basis = b;
+  $('useBone').setAttribute('aria-pressed', b==='Bone');
+  $('useChron').setAttribute('aria-pressed', b==='Chron');
+  $('basisTag').textContent = b === 'Bone' ? 'Skelettalter' : 'Lebensalter';
+  showOpInput();
+  run();
+}
+function setMode(m){
+  mode = m;
+  $('modeAge').setAttribute('aria-pressed', m==='age');
+  $('modeDob').setAttribute('aria-pressed', m==='dob');
+  $('wrapAge').hidden  = m!=='age';
+  $('wrapDob').hidden  = m!=='dob';
+  $('wrapExam').hidden = m!=='dob';
+  $('derived').hidden  = m!=='dob';
+  $('wrapOpAge').hidden  = m!=='age';
+  $('wrapOpDate').hidden = m!=='dob';
+  run();
+}
+function setQuest(q){
+  quest = q;
+  $('qNow').setAttribute('aria-pressed', q==='now');
+  $('qAge').setAttribute('aria-pressed', q==='at');
+  $('qLast').setAttribute('aria-pressed', q==='last');
+  showOpInput();
+  run();
+}
+
+$('exam').value = isoDate(new Date());
+
+// vor run() anmelden, damit die Richtung beim Rechnen schon stimmt
+for(const side of SIDES) for(const id of ['angleF','angleT']) $(id+'_'+side).addEventListener('input', () => presetDir(side));
+document.querySelectorAll('.impbtn').forEach(b => b.addEventListener('click', () => { $('imp_'+b.dataset.side).value = b.dataset.imp; run(); }));
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => copyLeg(b.dataset.to)));
+['sex','targetF','targetT','axisTarget','extra','dob','exam','opdate',
+ 'ageY','ageM','boneY','boneM','opageY','opageM','opageBoneY','opageBoneM',
+ ...SIDES.flatMap(side => LEG_FIELDS.map(id => id+'_'+side))]
+  .forEach(id => $(id).addEventListener('input', run));
+$('useBone').addEventListener('click', () => setBasis('Bone'));
+$('useChron').addEventListener('click', () => setBasis('Chron'));
+$('modeAge').addEventListener('click', () => setMode('age'));
+$('modeDob').addEventListener('click', () => setMode('dob'));
+$('qNow').addEventListener('click', () => setQuest('now'));
+$('qAge').addEventListener('click', () => setQuest('at'));
+$('qLast').addEventListener('click', () => setQuest('last'));
+run();
+
+// Beim Antippen eines Zahlenfeldes den Inhalt markieren, sodass die erste
+// getippte Ziffer ihn ersetzt. iOS hebt die Markierung bei 'focus' sofort
+// wieder auf, deshalb zusätzlich beim darauffolgenden 'click' — aber nur
+// einmal je Fokussierung, damit gezieltes Setzen des Cursors möglich bleibt.
+document.querySelectorAll('input[type="number"]').forEach(el => {
+  let fresh = false;
+  const sel = () => { try { el.select(); } catch(e) {} };
+  el.addEventListener('focus', () => { fresh = true; sel(); });
+  el.addEventListener('click', () => { if(fresh){ fresh = false; sel(); } });
+  el.addEventListener('blur',  () => { fresh = false; });
+});
+
+// ── Klinikzeile auf die volle Zeilenbreite bringen ───────────────
+// Die Zeile soll von Rand zu Rand stehen, auf jedem Gerät. Statt fester
+// Stufen wird gemessen: Textbreite bei bekannter Schriftgröße, daraus die
+// Größe, die den Kasten genau füllt (nach oben auf 19 px begrenzt).
+function fitOrg(){
+  const el = document.querySelector('.org');
+  if(!el) return;
+  const probe = 16;
+  el.style.fontSize = probe + 'px';
+  const platz = el.clientWidth;
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const breite = r.getBoundingClientRect().width;
+  if(!breite || !platz) return;
+  const size = Math.min(19, Math.max(10.5, probe * (platz / breite) * 0.995));
+  el.style.fontSize = size.toFixed(2) + 'px';
+}
+fitOrg();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitOrg);
+addEventListener('resize', fitOrg);
+addEventListener('orientationchange', () => setTimeout(fitOrg, 250));
+
+// ── Feld über der Bildschirmtastatur halten ──────────────────────
+// Auf dem Telefon schiebt sich die Tastatur über die untere Bildschirm-
+// hälfte. Liegt das angetippte Feld darunter, wird nur so weit gescrollt,
+// dass es mitsamt seiner Beschriftung frei steht.
+function keepVisible(el){
+  if(!el) return;
+  const vv = window.visualViewport;
+  const box = (el.closest('.agein') || el).getBoundingClientRect();
+  const label = el.closest('div')?.querySelector('label');
+  const top = label ? label.getBoundingClientRect().top : box.top;
+
+  if(!vv){ el.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  const sichtbarUnten = vv.offsetTop + vv.height;
+  const luft = 16;
+
+  if(box.bottom > sichtbarUnten - luft){
+    // so weit nach unten scrollen, dass das Feld knapp über der Tastatur sitzt
+    let delta = box.bottom - (sichtbarUnten - luft);
+    // nicht so weit, dass die Beschriftung oben aus dem Bild läuft
+    delta = Math.min(delta, Math.max(0, top - vv.offsetTop - luft));
+    if(delta > 2) window.scrollBy({top: delta, behavior:'smooth'});
+  }
+}
+
+let lastFocused = null;
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('focus', () => {
+    lastFocused = el;
+    // Fällt die Tastatur nicht auf (Rechner), greift dieser Nachlauf
+    setTimeout(() => { if(document.activeElement === el) keepVisible(el); }, 320);
+  });
+  el.addEventListener('blur', () => { if(lastFocused === el) lastFocused = null; });
+});
+
+// Die Tastatur verkleinert den sichtbaren Bereich — das ist der verlässliche
+// Zeitpunkt, um nachzuschieben.
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', () => {
+    if(lastFocused && document.activeElement === lastFocused) keepVisible(lastFocused);
+  });
+}
+</script>
+<script>
+if('serviceWorker' in navigator) window.addEventListener('load', () => {
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+});
+</script>
+</body>
+</html>

@@ -24,7 +24,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => k !== SHELL && k !== RUNTIME).map(k => caches.delete(k))
+        keys.filter(k => k !== SHELL && k !== RUNTIME && !k.startsWith('achsen-')).map(k => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );

@@ -102,6 +102,14 @@ Ab Beginn des Wachstumsschubs ist das Skelettalter dem chronologischen Alter
 Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und
 klinische Beurteilung.
 
+## Achsenkorrektur bei X- und O-Beinen (Entwurf)
+
+Unter [`achsen/`](https://pitsche-patsche.github.io/Epiphysiodese/achsen/): temporäre Hemiepiphyseodese an
+distalem Femur und/oder proximaler Tibia mit Platte oder Schraube. **Noch nicht klinisch geprüft, nur für
+ärztliches Fachpersonal.** Rechenmodell nach Paley in der Darstellung von Wu et al., *J Orthop Surg Res*
+2017;12:104 (CC BY 4.0); Bein-Multiplikatoren geglättet. Die Studienwerte zur Korrekturgeschwindigkeit stehen
+mit Quellen auf der Seite; ausgewertet wurden nur die Zusammenfassungen.
+
 ## Kontakt
 
 Kinderorthopädie im Emil-von-Behring-Krankenhaus
