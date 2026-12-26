@@ -10,10 +10,14 @@ Datenübertragung.
 
 Die Oberfläche besteht aus zwei umrandeten Blöcken:
 
-**1 · Prognose ohne Eingriff** — aus Geschlecht, Alter (oder Geburtsdatum)
-und aktueller Körpergröße wird die zu erwartende Endgröße berechnet.
-Alter werden in Jahren und Monaten eingegeben; Monatsangaben über 11
-laufen korrekt über.
+Seit Fassung v15 stehen in beiden Blöcken, im Diagramm und in der Tabelle
+zwei Rechnungen nebeneinander: links nach dem **Skelettalter**, rechts nach
+dem **Lebensalter**.
+
+**1 · Prognose ohne Eingriff** — aus Geschlecht, aktueller Körpergröße und
+Alter wird die zu erwartende Endgröße berechnet. Das Lebensalter kann auch
+aus dem Geburtsdatum bestimmt werden. Alter werden in Jahren und Monaten
+eingegeben; Monatsangaben über 11 laufen korrekt über.
 
 **2 · Epiphyseodese** — hier wird zwischen drei Fragen umgeschaltet:
 
@@ -25,6 +29,11 @@ laufen korrekt über.
 - *für eine Zielgröße* — der Zeitpunkt, zu dem das verbleibende knienahe
   Wachstum genau der erforderlichen Reduktion entspricht, mit Zeitfenster
   aus der Prognoseunsicherheit
+
+Die Prognoseunsicherheit ist bei allen drei Fragen einstellbar: bei *sofort*
+und *zu einem Zeitpunkt* ergibt sie eine Spanne der resultierenden Endgröße,
+bei der *Zielgröße* das Zeitfenster. Ein Operationsdatum gibt es nur beim
+Lebensalter, denn zu einem Skelettalter gehört kein festes Datum.
 
 ## Veröffentlichen
 

@@ -35,7 +35,7 @@ body{
   line-height:1.5;
   font-variant-numeric:tabular-nums;
   padding:20px 16px 56px;
-  max-width:760px;
+  max-width:880px;
   margin:0 auto;
 }
 h1{font-size:21px;font-weight:600;letter-spacing:-0.01em;margin:0 0 2px}
@@ -220,7 +220,34 @@ footer a{color:var(--signal);text-decoration:none;word-break:break-word}
 footer a:hover{text-decoration:underline}
 .verline{display:inline-block;margin-top:6px;font-variant-numeric:tabular-nums}
 .verline b{font-weight:600}
+/* ── Zwei Spalten: links Skelettalter, rechts Lebensalter ──
+   Jede Zeile ist ein Zellenpaar, so stehen Gleiches und Gleiches auf einer Höhe. */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols>div{padding:0 0 12px;min-width:0}
+.cols>div:nth-child(odd){padding-right:14px}
+.cols>div:nth-child(even){padding-left:14px;border-left:1px solid var(--grid)}
+.cols>.colhead{font-size:15px;font-weight:600;color:var(--signal);padding-bottom:8px}
+.cols>.out{margin:0;padding-top:13px}
+.cols .modes{margin:0;width:fit-content}
+.cols .field:not([hidden])~.field:not([hidden]){margin-top:10px}
+.cols .derived{margin-top:6px}
+.cols+.cols,.shared{margin-bottom:14px}
+.cols .flag{margin-top:0;margin-bottom:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px}
+.pair h3{font-size:14px;font-weight:600;color:var(--signal);margin:8px 0 0}
+.pair th,.pair td{padding:6px 4px}
+@media(max-width:600px){
+  .pair{grid-template-columns:1fr}
+}
+
 @media(max-width:480px){
+  .cols>div:nth-child(odd){padding-right:8px}
+  .cols>div:nth-child(even){padding-left:8px}
+  .cols .modes{width:100%}
+  .cols .agein{gap:3px}
+  .cols .agein input{width:2.5em;padding-left:2px;padding-right:2px}
+  .cols .agein span{margin-right:2px}
+  .cols input[type="date"]{font-size:16px;padding:9px 4px}
   .grid2{grid-template-columns:1fr}
   .out-val{font-size:28px}
   .out-val.sm{font-size:22px}
@@ -260,39 +287,61 @@ footer a:hover{text-decoration:underline}
     <span class="card-hint">Welche Endgröße ist zu erwarten?</span>
   </div>
   <div class="card-body">
-    <fieldset>
-      <div class="modes" role="group" aria-label="Wie soll das Alter bestimmt werden?">
-        <button type="button" id="modeAge" aria-pressed="true"><span class="lbl-long">Alter eingeben</span><span class="lbl-short">Alter</span></button>
-        <button type="button" id="modeDob" aria-pressed="false"><span class="lbl-long">Aus Geburtsdatum</span><span class="lbl-short">Geburtsdatum</span></button>
+    <div class="grid2 shared">
+      <div>
+        <label for="sex">Geschlecht</label>
+        <select id="sex"><option value="m" selected>männlich</option><option value="w">weiblich</option></select>
       </div>
-      <div class="grid2">
-        <div>
-          <label for="sex">Geschlecht</label>
-          <select id="sex"><option value="m" selected>männlich</option><option value="w">weiblich</option></select>
+      <div>
+        <label for="height">Aktuelle Körpergröße (cm)</label>
+        <input id="height" type="number" step="0.5" min="80" max="220" value="163">
+      </div>
+    </div>
+    <div class="cols">
+      <div class="colhead">Skelettalter</div>
+      <div class="colhead">Lebensalter</div>
+
+      <div>
+        <div class="modes">
+          <button type="button" aria-pressed="true"><span class="lbl-long">Alter eingeben</span><span class="lbl-short">Alter</span></button>
         </div>
-        <div id="wrapAge">
-          <label for="ageY">Aktuelles Alter</label>
+      </div>
+      <div>
+        <div class="modes" role="group" aria-label="Wie soll das Lebensalter bestimmt werden?">
+          <button type="button" id="modeAge" aria-pressed="true"><span class="lbl-long">Alter eingeben</span><span class="lbl-short">Alter</span></button>
+          <button type="button" id="modeDob" aria-pressed="false"><span class="lbl-long">Aus Geburtsdatum</span><span class="lbl-short">Geburtsdatum</span></button>
+        </div>
+      </div>
+
+      <div>
+        <label for="boneY">Skelettalter</label>
+        <div class="agein">
+          <input id="boneY" type="number" step="1" min="4" max="20" aria-label="Skelettalter, Jahre"><span>J.</span>
+          <input id="boneM" type="number" step="1" min="0" max="11" aria-label="Skelettalter, Monate"><span>Mon.</span>
+        </div>
+      </div>
+      <div>
+        <div class="field" id="wrapAge">
+          <label for="ageY">Lebensalter</label>
           <div class="agein">
-            <input id="ageY" type="number" step="1" min="4" max="20" value="11" aria-label="Aktuelles Alter, Jahre"><span>J.</span>
-            <input id="ageM" type="number" step="1" min="0" max="11" value="0" aria-label="Aktuelles Alter, Monate"><span>Mon.</span>
+            <input id="ageY" type="number" step="1" min="4" max="20" value="11" aria-label="Lebensalter, Jahre"><span>J.</span>
+            <input id="ageM" type="number" step="1" min="0" max="11" value="0" aria-label="Lebensalter, Monate"><span>Mon.</span>
           </div>
         </div>
-        <div id="wrapDob" hidden>
+        <div class="field" id="wrapDob" hidden>
           <label for="dob">Geburtsdatum</label>
           <input id="dob" type="date">
         </div>
-        <div id="wrapExam" hidden>
+        <div class="field" id="wrapExam" hidden>
           <label for="exam">Untersuchungsdatum</label>
           <input id="exam" type="date">
         </div>
         <div class="derived" id="derived" hidden></div>
-        <div>
-          <label for="height">Aktuelle Körpergröße (cm)</label>
-          <input id="height" type="number" step="0.5" min="80" max="220" value="163">
-        </div>
       </div>
-    </fieldset>
-    <div class="out" id="prog"></div>
+
+      <div class="out" id="progBone"></div>
+      <div class="out" id="progChron"></div>
+    </div>
   </div>
 </section>
 
@@ -309,48 +358,85 @@ footer a:hover{text-decoration:underline}
       <button type="button" id="qAge"  aria-pressed="false"><span class="lbl-long">zu einem Zeitpunkt</span><span class="lbl-short">Zeitpunkt</span></button>
       <button type="button" id="qTgt"  aria-pressed="false"><span class="lbl-long">für eine Zielgröße</span><span class="lbl-short">Zielgröße</span></button>
     </div>
-    <div class="grid2" id="qfields">
-      <div id="wrapOpAge" hidden>
-        <label for="opageY">Operationsalter</label>
-        <div class="agein">
-          <input id="opageY" type="number" step="1" min="4" max="20" value="12" aria-label="Operationsalter, Jahre"><span>J.</span>
-          <input id="opageM" type="number" step="1" min="0" max="11" value="0" aria-label="Operationsalter, Monate"><span>Mon.</span>
-        </div>
-      </div>
-      <div id="wrapOpDate" hidden>
-        <label for="opdate">Operationsdatum</label>
-        <input id="opdate" type="date">
-      </div>
+    <div class="grid2 shared">
       <div id="wrapTarget" hidden>
         <label for="target">Ziel-Endgröße (cm)</label>
         <input id="target" type="number" step="0.5" min="120" max="230" value="195">
       </div>
-      <div id="wrapMinAge" hidden>
-        <label for="minageY">Frühester Eingriff</label>
-        <div class="agein">
-          <input id="minageY" type="number" step="1" min="4" max="20" value="10" aria-label="Frühester Eingriff, Jahre"><span>J.</span>
-          <input id="minageM" type="number" step="1" min="0" max="11" value="0" aria-label="Frühester Eingriff, Monate"><span>Mon.</span>
-        </div>
-      </div>
-      <div id="wrapSd" hidden>
-        <label for="sd">Prognoseunsicherheit ± (cm) — für das Zeitfenster</label>
+      <div>
+        <label for="sd">Prognoseunsicherheit ± (cm)</label>
         <input id="sd" type="number" step="0.1" min="0" max="15" value="3.9">
       </div>
     </div>
-    <div class="out" id="res"></div>
+    <div class="cols">
+      <div class="colhead">Skelettalter</div>
+      <div class="colhead">Lebensalter</div>
+
+      <div id="inBone" hidden>
+        <div class="field" id="wrapOpAgeBone" hidden>
+          <label for="opageBoneY">Operationsalter</label>
+          <div class="agein">
+            <input id="opageBoneY" type="number" step="1" min="4" max="20" value="12" aria-label="Operationsalter nach Skelettalter, Jahre"><span>J.</span>
+            <input id="opageBoneM" type="number" step="1" min="0" max="11" value="0" aria-label="Operationsalter nach Skelettalter, Monate"><span>Mon.</span>
+          </div>
+        </div>
+        <div class="field" id="wrapMinAgeBone" hidden>
+          <label for="minageBoneY">Frühester Eingriff</label>
+          <div class="agein">
+            <input id="minageBoneY" type="number" step="1" min="4" max="20" value="10" aria-label="Frühester Eingriff nach Skelettalter, Jahre"><span>J.</span>
+            <input id="minageBoneM" type="number" step="1" min="0" max="11" value="0" aria-label="Frühester Eingriff nach Skelettalter, Monate"><span>Mon.</span>
+          </div>
+        </div>
+      </div>
+      <div id="inChron" hidden>
+        <div class="field" id="wrapOpAge" hidden>
+          <label for="opageY">Operationsalter</label>
+          <div class="agein">
+            <input id="opageY" type="number" step="1" min="4" max="20" value="12" aria-label="Operationsalter, Jahre"><span>J.</span>
+            <input id="opageM" type="number" step="1" min="0" max="11" value="0" aria-label="Operationsalter, Monate"><span>Mon.</span>
+          </div>
+        </div>
+        <div class="field" id="wrapOpDate" hidden>
+          <label for="opdate">Operationsdatum</label>
+          <input id="opdate" type="date">
+        </div>
+        <div class="field" id="wrapMinAge" hidden>
+          <label for="minageY">Frühester Eingriff</label>
+          <div class="agein">
+            <input id="minageY" type="number" step="1" min="4" max="20" value="10" aria-label="Frühester Eingriff, Jahre"><span>J.</span>
+            <input id="minageM" type="number" step="1" min="0" max="11" value="0" aria-label="Frühester Eingriff, Monate"><span>Mon.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="out" id="resBone"></div>
+      <div class="out" id="resChron"></div>
+
+      <div id="flagsBone"></div>
+      <div id="flagsChron"></div>
+    </div>
   </div>
 </section>
 
-<div id="flags"></div>
-
 <h2>Erreichbare Reduktion nach Operationsalter</h2>
-<svg id="chart" viewBox="0 0 380 230" role="img" aria-labelledby="charttitle">
-  <title id="charttitle">Erreichbare Höhenreduktion in Abhängigkeit vom Operationsalter</title>
-</svg>
-<table id="tbl">
-  <thead><tr><th>Alter</th><th>Größe</th><th>dist. Femur</th><th>prox. Tibia</th><th>Summe</th><th>Endgröße</th></tr></thead>
-  <tbody></tbody>
-</table>
+<div class="pair">
+  <div>
+    <h3>Skelettalter</h3>
+    <svg id="chartBone" viewBox="0 0 380 230" role="img" aria-label="Höhenreduktion nach Skelettalter bei Operation"></svg>
+    <table id="tblBone">
+      <thead><tr><th>Alter</th><th>Größe</th><th>Femur</th><th>Tibia</th><th>Summe</th><th>Endgröße</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div>
+    <h3>Lebensalter</h3>
+    <svg id="chartChron" viewBox="0 0 380 230" role="img" aria-label="Höhenreduktion nach Lebensalter bei Operation"></svg>
+    <table id="tblChron">
+      <thead><tr><th>Alter</th><th>Größe</th><th>Femur</th><th>Tibia</th><th>Summe</th><th>Endgröße</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
 
 <div class="note">
 <b>Modell.</b> Restwachstum je Segment = Länge × (M − 1). Die distale Femurfuge trägt rund 71 % des Femurwachstums, die proximale Tibiafuge rund 57 % des Tibiawachstums. Segmentlängen werden aus der Körpergröße geschätzt (Femur 27 %, Tibia 22 % der Stehhöhe).
@@ -358,7 +444,7 @@ footer a:hover{text-decoration:underline}
 <b>Tabellen.</b> Bein-Multiplikatoren nach Paley et al. (<i>J Bone Joint Surg Am</i> 2000), monatsgenau.
 Körpergrößen-Multiplikatoren nach <i>J Pediatr Orthop</i> 2004;24:732–7, ebenfalls monatsgenau aus der App
 „Paley Growth“. Die Segmentanteile an der Stehhöhe (27 % und 22 %) sind eine Schätzung.<br><br>
-<b>Genauigkeit.</b> Die altersbasierten Multiplikatoren sind vor dem Wachstumsschub am zuverlässigsten und verlieren genau in der Entscheidungsphase an Präzision — maximale SD des Vorhersagefehlers 7,0 cm (Jungen, 13,5 J.) bzw. 5,6 cm (Mädchen, 11,5 J.). Für Extremitätenlängen 3,9 bzw. 3,2 cm — diese beiden Werte sind als Prognoseunsicherheit vorbelegt und folgen dem gewählten Geschlecht, bis sie von Hand geändert werden. Ab Beginn des Wachstumsschubs ist das Knochenalter dem chronologischen Alter überlegen; dann statt des Lebensalters das Skelettalter eintragen.
+<b>Genauigkeit.</b> Die altersbasierten Multiplikatoren sind vor dem Wachstumsschub am zuverlässigsten und verlieren genau in der Entscheidungsphase an Präzision — maximale SD des Vorhersagefehlers 7,0 cm (Jungen, 13,5 J.) bzw. 5,6 cm (Mädchen, 11,5 J.). Für Extremitätenlängen 3,9 bzw. 3,2 cm — diese beiden Werte sind als Prognoseunsicherheit vorbelegt und folgen dem gewählten Geschlecht, bis sie von Hand geändert werden. Ab Beginn des Wachstumsschubs ist das Knochenalter dem chronologischen Alter überlegen; dann zählt die linke Spalte (Skelettalter).
 <br><br>
 Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und klinische Beurteilung.
 </div>
@@ -487,7 +573,7 @@ function solve(sex, adultHt, need, minAge){
 
 const $ = id => document.getElementById(id);
 const DAY = 86400000, YEAR = 365.2425;
-let mode = 'age';     // age | dob      — wie das aktuelle Alter bestimmt wird
+let mode = 'age';     // age | dob      — wie das Lebensalter bestimmt wird
 let quest = 'now';    // now | at | tgt — welche Frage Block 2 beantwortet
 
 function fmtAge(a){
@@ -528,18 +614,28 @@ function currentAge(){
   return decimalAge(dob, exam);
 }
 
-// Gewähltes Operationsalter im Modus "zu einem Zeitpunkt"
-function opAge(){
-  if(mode === 'dob'){
-    const dob = parseDate($('dob').value), od = parseDate($('opdate').value);
-    if(!dob || !od) return null;
-    return decimalAge(dob, od);
-  }
-  return readAge('opage');
-}
+// Die beiden Spalten: links Skelettalter, rechts Lebensalter. Gerechnet wird in beiden gleich;
+// Kalenderdaten gibt es nur rechts, denn zu einem Skelettalter gehört kein festes Datum.
+const COLS = [
+  { key:'Bone', axis:'Skelettalter bei Operation (Jahre)',
+    missing: () => 'Skelettalter eintragen.',
+    age: () => readAge('bone'),
+    dates: () => false,
+    opAge: () => readAge('opageBone'),
+    minAge: () => readAge('minageBone') },
+  { key:'Chron', axis:'Lebensalter bei Operation (Jahre)',
+    missing: () => mode === 'dob' ? 'Wartet auf gültige Datumsangaben.' : 'Lebensalter eintragen.',
+    age: currentAge,
+    dates: () => mode === 'dob',
+    opAge: () => {
+      if(mode !== 'dob') return readAge('opage');
+      const dob = parseDate($('dob').value), od = parseDate($('opdate').value);
+      return dob && od ? decimalAge(dob, od) : null;
+    },
+    minAge: () => readAge('minage') }
+];
 
 function setMode(m){
-  const before = currentAge();
   mode = m;
   $('modeAge').setAttribute('aria-pressed', m==='age');
   $('modeDob').setAttribute('aria-pressed', m==='dob');
@@ -564,83 +660,63 @@ function setQuest(q){
   $('qNow').setAttribute('aria-pressed', q==='now');
   $('qAge').setAttribute('aria-pressed', q==='at');
   $('qTgt').setAttribute('aria-pressed', q==='tgt');
-  $('wrapOpAge').hidden  = !(q==='at'  && mode==='age');
-  $('wrapOpDate').hidden = !(q==='at'  && mode==='dob');
-  $('wrapTarget').hidden = q!=='tgt';
+  $('wrapOpAgeBone').hidden = q!=='at';
+  $('wrapOpAge').hidden  = !(q==='at' && mode!=='dob');
+  $('wrapOpDate').hidden = !(q==='at' && mode==='dob');
+  $('wrapMinAgeBone').hidden = q!=='tgt';
   $('wrapMinAge').hidden = q!=='tgt';
-  $('wrapSd').hidden     = q!=='tgt';   // wirkt nur auf das Zeitfenster
-  $('qfields').hidden    = q==='now';   // bei "sofort" gibt es nichts einzutragen
+  $('wrapTarget').hidden = q!=='tgt';   // Zielgröße und Unsicherheit gelten für beide Spalten
+  $('inBone').hidden     = q==='now';   // bei "sofort" gibt es nichts einzutragen
+  $('inChron').hidden    = q==='now';
   run();
 }
 
-function clearOut(msg){
-  $('prog').innerHTML = '<div class="out-lab">Prognostizierte Endgröße</div>'
-                      + '<div class="out-detail">'+msg+'</div>';
-  $('res').innerHTML  = '<div class="out-detail">'+msg+'</div>';
-  $('tbl').querySelector('tbody').innerHTML = '';
-  $('flags').innerHTML = '';
-  $('chart').innerHTML = '';
+// Block 1: Prognose einer Spalte
+function prognosis(col, sex, ht0){
+  const age = col.age();
+  if(age === null || !isFinite(age)) return {msg: col.missing()};
+  if(age < MIN_AGE - 0.001) return {msg: 'Die Tabellen beginnen bei 4 Jahren 9 Monaten.'};
+  if(!isFinite(ht0) || ht0 <= 0) return {msg: 'Körpergröße fehlt.'};
+  return {age, adultHt: ht0 * htM(sex, age)};
 }
 
-function run(){
-  const sex  = $('sex').value;
-  const dob  = parseDate($('dob').value);
-  const age0 = currentAge();
-  const d    = M[sex];
-
-  // ── Block 1: abgeleitetes Alter im Geburtsdatums-Modus ──
-  if(mode === 'dob'){
-    const exam = parseDate($('exam').value);
-    const dv = $('derived');
-    if(age0 === null){
-      dv.className = 'derived bad';
-      dv.innerHTML = 'Beide Daten eintragen; das Untersuchungsdatum muss nach dem Geburtsdatum liegen.';
-      clearOut('Wartet auf gültige Datumsangaben.');
-      return;
-    }
-    dv.className = 'derived';
-    dv.innerHTML = 'Chronologisches Alter am '+fmtDate(exam)+': <b>'+fmtAge(age0)
-                 +'</b> ('+age0.toFixed(2)+' Jahre)';
-  }
-  if(age0 === null || !isFinite(age0)){ clearOut('Alter fehlt.'); return; }
-  if(age0 < MIN_AGE - 0.001){ clearOut('Die Tabellen beginnen bei 4 Jahren 9 Monaten.'); return; }
-
-  const ht0 = +$('height').value;
-  const sd  = +$('sd').value;
-  if(!isFinite(ht0) || ht0 <= 0){ clearOut('Körpergröße fehlt.'); return; }
-
-  const adultHt = ht0 * htM(sex, age0);
-
-  // ── Block 1: Ausgabe ────────────────────────────────────
-  $('prog').innerHTML =
-      '<div class="out-lab">Prognostizierte Endgröße ohne Eingriff</div>'
-    + '<div class="out-pair"><div><span class="out-val">'+adultHt.toFixed(1)+' cm</span>'
-    + '<span class="out-cap">aus '+fmtAge(age0)+' und '+ht0.toFixed(1)+' cm</span></div></div>'
-    + (age0 > d.htEnd + 0.001
+function progHtml(p, sex, ht0){
+  const head = '<div class="out-lab">Endgröße ohne Eingriff</div>';
+  if(p.msg) return head + '<div class="out-detail">'+p.msg+'</div>';
+  return head
+    + '<span class="out-val">'+p.adultHt.toFixed(1)+' cm</span>'
+    + '<span class="out-cap">aus '+fmtAge(p.age)+' und '+ht0.toFixed(1)+'\u00a0cm</span>'
+    + (p.age > M[sex].htEnd + 0.001
         ? '<div class="out-verdict">Das Wachstum ist in diesem Alter abgeschlossen; die Prognose entspricht der aktuellen Größe.</div>'
         : '');
+}
 
-  // ── Block 2: Ausgabe ────────────────────────────────────
+// Block 2: Ergebnis einer Spalte
+function operation(col, p, sex){
+  if(p.msg) return {html: '<div class="out-detail">'+p.msg+'</div>', tMark:null, need:null};
+  const d = M[sex], age0 = p.age, adultHt = p.adultHt;
+  const dob = parseDate($('dob').value);
+  const dates = col.dates() && !!dob;
+  const sd = +$('sd').value;
   let r = '', tMark = null, needLine = null;
 
   if(quest === 'now' || quest === 'at'){
-    const tOp = quest === 'now' ? age0 : opAge();
+    const tOp = quest === 'now' ? age0 : col.opAge();
     if(tOp === null){
       r = '<div class="out-detail">'
-        + (mode==='dob' ? 'Operationsdatum eintragen.' : 'Operationsalter eintragen.')
-        + '</div>';
+        + (col.dates() ? 'Operationsdatum eintragen.' : 'Operationsalter eintragen.') + '</div>';
     } else {
       const s  = savings(sex, adultHt, tOp);
       const ht = adultHt - s.total;
       tMark = tOp;
       const when = quest === 'now'
-          ? 'sofort' + (mode==='dob' ? ' (' + fmtDate(parseDate($('exam').value)) + ')' : '')
-          : (mode==='dob' && dob ? 'am '+fmtDate(ageToDate(dob,tOp)) : 'mit '+fmtAge(tOp));
+          ? 'sofort' + (dates ? ' (' + fmtDate(parseDate($('exam').value)) + ')' : '')
+          : (dates ? 'am '+fmtDate(ageToDate(dob,tOp)) : 'mit '+fmtAge(tOp));
 
       if(tOp >= d.end){
         r = '<div class="out-lab">Eingriff '+when+'</div>'
-          + '<div class="out-pair"><div><span class="out-val blocked">—</span>'
-          + '<span class="out-cap">Wachstum abgeschlossen</span></div></div>'
+          + '<span class="out-val blocked">—</span>'
+          + '<span class="out-cap">Wachstum abgeschlossen</span>'
           + '<div class="out-verdict">Knienah ist kein Restwachstum mehr vorhanden, das sich beeinflussen ließe.</div>';
       } else {
         r = '<div class="out-lab">Eingriff '+when
@@ -653,6 +729,10 @@ function run(){
           + '</div>'
           + '<div class="out-detail">davon distaler Femur <b>'+s.dFem.toFixed(1)
           + ' cm</b> · proximale Tibia <b>'+s.dTib.toFixed(1)+' cm</b></div>';
+        if(sd > 0){
+          r += '<div class="out-detail">Bei ± '+sd.toFixed(1)+' cm Prognoseunsicherheit: resultierende Endgröße <b>'
+             + (ht-sd).toFixed(1)+'</b> bis <b>'+(ht+sd).toFixed(1)+'\u00a0cm</b></div>';
+        }
         if(tOp < age0 - 0.02){
           r += '<div class="out-verdict warn">Dieser Zeitpunkt liegt vor dem heutigen Alter ('
              + fmtAge(age0)+'). Der Wert ist rechnerisch, aber nicht mehr erreichbar.</div>';
@@ -662,7 +742,7 @@ function run(){
   } else {
     // quest === 'tgt' — Zeitpunkt für eine gewünschte Endgröße
     const tgt    = +$('target').value;
-    const minAge = readAge('minage') ?? 0;
+    const minAge = col.minAge() ?? 0;
     const need   = adultHt - tgt;
     const effMin = Math.max(minAge, age0);
     const maxSave= savings(sex, adultHt, effMin).total;
@@ -675,26 +755,24 @@ function run(){
       + (need>0 ? need.toFixed(1)+' cm' : 'keine')+'</b></div>';
 
     if(need <= 0){
-      r += '<div class="out-pair"><div><span class="out-val">—</span>'
-         + '<span class="out-cap">kein Eingriff indiziert</span></div></div>'
+      r += '<span class="out-val">—</span>'
+         + '<span class="out-cap">kein Eingriff indiziert</span>'
          + '<div class="out-verdict">Die Prognose liegt bereits '+Math.abs(need).toFixed(1)
          + ' cm unter der Zielgröße.</div>';
     } else if(t === null){
-      r += '<div class="out-pair"><div><span class="out-val blocked sm">nicht erreichbar</span>'
+      r += '<span class="out-val blocked sm">nicht erreichbar</span>'
          + '<span class="out-cap">'
          + (effMin > minAge + 0.01 ? 'auch bei sofortigem Eingriff' : 'auch mit '+fmtAge(minAge))
-         + '</span></div></div>'
+         + '</span>'
          + '<div class="out-detail">Höchstens <b>'+maxSave.toFixed(1)+' cm</b> zu gewinnen, '
          + 'niedrigste erreichbare Endgröße <b>'+(adultHt-maxSave).toFixed(1)+' cm</b> — es fehlen '
          + (need-maxSave).toFixed(1)+' cm.</div>';
     } else {
-      const whenBig = (mode==='dob' && dob) ? fmtDate(ageToDate(dob,t)) : fmtAge(t);
-      r += '<div class="out-pair">'
-         + '<div><span class="out-val'+(mode==='dob'?' sm':'')+'">'+whenBig+'</span>'
+      r += '<span class="out-val sm">'+(dates ? fmtDate(ageToDate(dob,t)) : fmtAge(t))+'</span>'
          + '<span class="out-cap">Operationszeitpunkt'
-         + (mode==='dob' && dob ? ' · '+fmtAge(t) : '')+'</span></div>'
-         + '</div>';
-      const when = x => (mode==='dob' && dob) ? fmtDate(ageToDate(dob,x)) : fmtAge(x);
+         + (col.key === 'Bone' ? ' (Skelettalter, kein Datum)' : (dates ? ' · '+fmtAge(t) : ' (Lebensalter)'))
+         + '</span>';
+      const when = x => dates ? fmtDate(ageToDate(dob,x)) : fmtAge(x);
       if(sd <= 0){
         /* ohne Unsicherheit kein Fenster */
       } else if(tLo && tHi){
@@ -714,47 +792,84 @@ function run(){
       }
     }
   }
-  $('res').innerHTML = r;
+  return {html: r, tMark, need: needLine};
+}
 
-  // ── Warnhinweise ────────────────────────────────────────
+function flagsHtml(p, tMark, sex){
+  const d = M[sex];
+  if(p.msg || tMark === null || tMark >= d.end) return '';
   let f = '';
-  if(tMark !== null && tMark < d.end){
-    const htRes = adultHt - savings(sex, adultHt, tMark).total;
-    const ratio = (SITTING_RATIO[sex]*adultHt)/htRes;
-    if(ratio > 0.545) f += '<div class="flag">Sitzhöhen-Index steigt auf '+ratio.toFixed(3)
-      +' (normal ≈ '+SITTING_RATIO[sex].toFixed(3)+'). Deutliche Disproportion zwischen Rumpf und Beinen zu erwarten.</div>';
-    if(tMark > d.end - 1) f += '<div class="flag">Der Zeitpunkt liegt nah am Wachstumsabschluss; das Restwachstum ist hier sehr gering und der Fehler entsprechend groß.</div>';
-  }
-  $('flags').innerHTML = f;
+  const htRes = p.adultHt - savings(sex, p.adultHt, tMark).total;
+  const ratio = (SITTING_RATIO[sex]*p.adultHt)/htRes;
+  if(ratio > 0.545) f += '<div class="flag">Sitzhöhen-Index steigt auf '+ratio.toFixed(3)
+    +' (normal ≈ '+SITTING_RATIO[sex].toFixed(3)+'). Deutliche Disproportion zwischen Rumpf und Beinen zu erwarten.</div>';
+  if(tMark > d.end - 1) f += '<div class="flag">Der Zeitpunkt liegt nah am Wachstumsabschluss; das Restwachstum ist hier sehr gering und der Fehler entsprechend groß.</div>';
+  return f;
+}
 
-  // ── Tabelle ─────────────────────────────────────────────
-  const lo = Math.min(10, Math.floor(age0*2)/2);
+function tableHtml(p, tMark, sex, from){
   const rows = [];
-  for(let a = lo; a <= d.end + 0.001; a += 0.5) rows.push(a);
-  $('tbl').querySelector('tbody').innerHTML = rows.map(a=>{
-    const s = savings(sex, adultHt, a);
+  for(let a = from; a <= M[sex].end + 0.001; a += 0.5) rows.push(a);
+  return rows.map(a=>{
+    const s = savings(sex, p.adultHt, a);
     const cls = [
       tMark!==null && Math.abs(a-tMark) < 0.25 ? 'hit' : '',
-      a < age0-0.25 ? 'past' : '',
-      Math.abs(a-age0) <= 0.25 ? 'today' : ''
+      a < p.age-0.25 ? 'past' : '',
+      Math.abs(a-p.age) <= 0.25 ? 'today' : ''
     ].filter(Boolean).join(' ');
     return '<tr class="'+cls+'"><td>'+a.toFixed(1)+'</td><td>'+s.ht.toFixed(0)
       +'</td><td>'+s.dFem.toFixed(1)+'</td><td>'+s.dTib.toFixed(1)+'</td><td>'+s.total.toFixed(1)
-      +'</td><td>'+(adultHt-s.total).toFixed(1)+'</td></tr>';
+      +'</td><td>'+(p.adultHt-s.total).toFixed(1)+'</td></tr>';
   }).join('');
+}
 
-  drawChart(sex, adultHt, needLine, tMark, age0);
+function run(){
+  const sex = $('sex').value;
+  const ht0 = +$('height').value;
+
+  // ── abgeleitetes Alter im Geburtsdatums-Modus ──
+  if(mode === 'dob'){
+    const chron = currentAge(), exam = parseDate($('exam').value), dv = $('derived');
+    if(chron === null){
+      dv.className = 'derived bad';
+      dv.innerHTML = 'Beide Daten eintragen; das Untersuchungsdatum muss nach dem Geburtsdatum liegen.';
+    } else {
+      dv.className = 'derived';
+      dv.innerHTML = 'Chronologisches Alter am '+fmtDate(exam)+': <b>'+fmtAge(chron)
+                   +'</b> ('+chron.toFixed(2)+' Jahre)';
+    }
+  }
+
+  const res = COLS.map(col => {
+    const p = prognosis(col, sex, ht0);
+    const o = operation(col, p, sex);
+    $('prog'+col.key).innerHTML  = progHtml(p, sex, ht0);
+    $('res'+col.key).innerHTML   = o.html;
+    $('flags'+col.key).innerHTML = flagsHtml(p, o.tMark, sex);
+    return {col, p, tMark: o.tMark, need: o.need};
+  });
+
+  // Tabellen und Diagramme: gleicher Altersbereich und gleiche Skala, damit man vergleichen kann
+  const ok = res.filter(x => !x.p.msg);
+  const from = Math.min(10, ...ok.map(x => Math.floor(x.p.age*2)/2));
+  const cands = ok.flatMap(x => [savings(sex, x.p.adultHt, from).total, x.need > 0 ? x.need : 0]);
+  const yMax = Math.max(0, ...cands) * 1.12 || 1;
+  res.forEach(x => {
+    const tbody = $('tbl'+x.col.key).querySelector('tbody');
+    if(x.p.msg){ tbody.innerHTML = ''; $('chart'+x.col.key).innerHTML = ''; return; }
+    tbody.innerHTML = tableHtml(x.p, x.tMark, sex, from);
+    drawChart(x, sex, from, yMax);
+  });
 }
 
 // ── Diagramm ──────────────────────────────────────────────
-function drawChart(sex, adultHt, need, tMark, age0){
+function drawChart(x, sex, x0, yMax){
+  const {need, tMark, col} = x, adultHt = x.p.adultHt, age0 = x.p.age;
+  const svg = $('chart'+col.key);
   const W=380,H=230, L=36,R=8,T=12,B=28;
   const d = M[sex];
-  const x0 = Math.min(10, Math.floor(age0*2)/2), x1 = d.end;
-  if(x1 <= x0){ $('chart').innerHTML = ''; return; }
-  const cands = [savings(sex,adultHt,x0).total];
-  if(need !== null && need > 0) cands.push(need);
-  const yMax = Math.max(...cands) * 1.12 || 1;
+  const x1 = d.end;
+  if(x1 <= x0){ svg.innerHTML = ''; return; }
   const X = a => L + (a-x0)/(x1-x0)*(W-L-R);
   const Y = v => T + (1 - Math.min(v,yMax)/yMax)*(H-T-B);
 
@@ -769,7 +884,7 @@ function drawChart(sex, adultHt, need, tMark, age0){
     g += `<text class="axis-label" x="${L-6}" y="${Y(v)+3.5}" text-anchor="end">${v}</text>`;
   }
   g += `<text class="axis-label" x="${L-6}" y="${T-2}" text-anchor="end">cm</text>`;
-  g += `<text class="axis-label" x="${W-R}" y="${H-B+24}" text-anchor="end">Operationsalter (Jahre)</text>`;
+  g += `<text class="axis-label" x="${W-R}" y="${H-B+24}" text-anchor="end">${col.axis}</text>`;
 
   // Bedarfslinie nur im Zielgrößen-Modus
   if(need !== null && need > 0 && need <= yMax){
@@ -798,7 +913,7 @@ function drawChart(sex, adultHt, need, tMark, age0){
     g += `<circle cx="${X(tMark)}" cy="${Y(sv)}" r="4.5" fill="var(--signal)"/>`;
     g += `<circle cx="${X(tMark)}" cy="${Y(sv)}" r="8" fill="none" stroke="var(--signal)" stroke-width="1" opacity="0.4"/>`;
   }
-  $('chart').innerHTML = `<title>Erreichbare Höhenreduktion nach Operationsalter</title>`+g;
+  svg.innerHTML = g;
 }
 
 // Datumsfelder vorbelegen
@@ -819,7 +934,8 @@ $('sex').addEventListener('input', applySdDefault);   // vor run() registriert
 applySdDefault();
 
 ['sex','height','sd','dob','exam','opdate','target',
- 'ageY','ageM','opageY','opageM','minageY','minageM']
+ 'ageY','ageM','boneY','boneM','opageY','opageM','opageBoneY','opageBoneM',
+ 'minageY','minageM','minageBoneY','minageBoneM']
   .forEach(id => $(id).addEventListener('input', run));
 $('modeAge').addEventListener('click', () => setMode('age'));
 $('modeDob').addEventListener('click', () => setMode('dob'));
@@ -905,7 +1021,7 @@ if(window.visualViewport){
 }
 
 // ── Fassung anzeigen und selbsttätig aktualisieren ───────────────
-const APP_VERSION = 'v14';
+const APP_VERSION = 'v15';
 $('ver').textContent = APP_VERSION;
 
 if('serviceWorker' in navigator){
