@@ -294,6 +294,29 @@ footer a:hover{text-decoration:underline}
 table.studies{font-size:12.5px}
 table.studies th,table.studies td{text-align:left;vertical-align:top;padding:7px 5px}
 table.studies small{display:block;color:var(--muted);margin-top:2px}
+.code{font-size:22px;font-weight:600;letter-spacing:.06em;line-height:1.6;user-select:all}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pbtns button,#pchanged button{font:inherit;font-size:13.5px;padding:9px 12px;border:1px solid var(--rule);border-radius:4px;background:none;color:var(--ink);cursor:pointer}
+.pbtns button.main{border-color:var(--signal);color:var(--signal);font-weight:600}
+.pbtns button:disabled{opacity:.4;cursor:default}
+#pchanged button{margin:8px 8px 0 0}
+#pinfo{font-size:13px;margin-top:10px;line-height:1.5}
+#pinfo .warnline{display:block}
+#pmsg{font-size:13.5px;margin-top:8px;color:var(--signal);font-weight:500}
+#pfallback{width:100%;height:90px;margin-top:8px;font-size:12px}
+#protocol{display:none}
+@media print{
+  body.printing>*:not(#protocol){display:none!important}
+  body.printing{margin:0;padding:0;max-width:none;background:#fff}
+  body.printing #protocol{display:block;font-size:10pt;color:#000;line-height:1.3}
+  #protocol h1{font-size:15pt;margin:0 0 2mm}
+  #protocol .pcodebig{font-size:20pt;font-weight:700;letter-spacing:.08em;margin:1mm 0 2mm}
+  #protocol table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:2mm 0}
+  #protocol th,#protocol td{border:0.3mm solid #999;padding:.5mm 1.5mm;text-align:left;vertical-align:top}
+  #protocol svg{display:block;width:44mm;margin:1mm auto}
+  #protocol .hand td{height:6.5mm}
+  @page{size:A4;margin:11mm}
+}
 .targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin-top:14px;align-items:end}
 .targets label{font-size:12px;line-height:1.3}
 .finding{margin:12px 0 4px;font-size:14px;line-height:1.5}
@@ -512,6 +535,39 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
   </div>
 </section>
 
+<!-- ══ Block 3 ══════════════════════════════════════════ -->
+<section class="card">
+  <div class="card-head">
+    <span class="card-num">3</span>
+    <span class="card-title">Protokoll zur Planung</span>
+    <span class="card-hint">Vorhersage festhalten, für Kontrolle und Studie</span>
+  </div>
+  <div class="card-body">
+    <div class="picks">
+      <div><label>Code</label><div class="code" id="pcode"></div></div>
+      <div><label for="pexam">Untersuchungsdatum</label><input id="pexam" type="date"></div>
+      <div><label for="pop">OP-Datum geplant</label><input id="pop" type="date"></div>
+      <div><label for="pheight">Größe (cm)</label><input id="pheight" type="number" min="80" max="210" step="0.5"></div>
+      <div><label for="pcause">Ursache</label><select id="pcause"><option value="">bitte wählen</option><option value="idiopathisch">idiopathisch</option><option value="andere">andere</option><option value="unbekannt">unbekannt</option></select></div>
+    </div>
+    <div id="pinfo"></div>
+    <div class="flag" id="pchanged" hidden>Seit dem letzten Protokoll wurden Werte geändert. Ist es noch dasselbe Kind?<br>
+      <button type="button" id="pkeep">Ja, Korrektur: Code behalten</button>
+      <button type="button" id="pother">Nein: neuen Code vergeben</button>
+    </div>
+    <div class="pbtns">
+      <button type="button" class="main" id="pprint">Protokoll drucken</button>
+      <button type="button" class="main" id="pcopy">Excel-Zeilen kopieren</button>
+      <button type="button" id="phead">Spaltenüberschriften kopieren</button>
+      <button type="button" id="pclear">Nächstes Kind: alles leeren</button>
+    </div>
+    <div id="pmsg" role="status"></div>
+    <textarea id="pfallback" hidden readonly aria-label="Zeilen zum Kopieren"></textarea>
+    <p class="legcap" style="text-align:left;margin-top:10px">Nichts wird gespeichert oder übertragen: Erst ausdrucken und kopieren, dann leeren. Keine Namen und Geburtsdaten in die Studientabelle eintragen.</p>
+  </div>
+</section>
+<div id="protocol"></div>
+
 <h2>Höchstens erreichbare Korrektur nach Alter beim Einbau — <span class="sidetag" id="basisTag">Skelettalter</span></h2>
 <div class="pair">
   <div>
@@ -543,6 +599,8 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
 <br><br>
 <b>Platte oder Schraube.</b> Die Platte liegt auf der Seite, die gebremst wird. Die Schraube wird von der Gegenseite eingebracht und kreuzt schräg die zu bremsende Seite der Fuge; beim X-Bein am distalen Femur also von lateral nach medial. Höchstkorrektur, Dauer im Rechenmodell, Tabellen und Diagramme sind für beide gleich. Unter jedem Ergebnis steht zusätzlich die Dauer nach veröffentlichten Geschwindigkeiten (Tabelle unten). Sie sind Mittelwerte und berücksichtigen das Restwachstum nicht.
 <br><br>
+<b>Protokoll.</b> Der Code wird zufällig erzeugt und enthält nichts über das Kind. Liegt ein OP-Datum nach der Untersuchung, werden Skelett- und Lebensalter um diese Zeit fortgeschrieben; die Knochenlänge ist die bei der Untersuchung gemessene. Welcher Code zu welchem Kind gehört, muss getrennt festgehalten werden.
+<br><br>
 <b>Genauigkeit.</b> In der Übersicht von Wu et al. (22 Studien, überwiegend schwache Evidenz) lag die tatsächliche Korrekturgeschwindigkeit bei 55 % der ausgewerteten Einzelfälle außerhalb des vorhergesagten Bereichs: 46 % langsamer, 10 % schneller. Unsicherer ist die Vorhersage ab etwa 10 Jahren und bei nicht idiopathischen Fehlstellungen (z. B. Blount, Rachitis, Skelettdysplasie). Ab Beginn des Wachstumsschubs ist das Skelettalter vorzuziehen.
 <br><br>
 <b>Rebound.</b> Nach Entfernung des Implantats kann ein Teil der Fehlstellung zurückkehren, vor allem bei jüngeren Kindern und schneller Korrektur. Deshalb bis zum Wachstumsende kontrollieren. Ob und wie weit überkorrigiert wird, ist eine klinische Entscheidung; voreingestellt ist 0°.
@@ -571,7 +629,7 @@ Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und klini
 <footer>
   <b>Kinderorthopädie im Emil-von-Behring-Krankenhaus</b> ·
   <a href="mailto:peter.schmid@helios-gesundheit.de">peter.schmid@helios-gesundheit.de</a><br>
-  <span class="verline">Entwurf <b>v13</b></span>
+  <span class="verline">Entwurf <b>v14</b></span>
 </footer>
 
 <script>
@@ -1050,6 +1108,7 @@ function run(){
     if(show) drawChart(svg, x, from, yMax);
     else svg.innerHTML = '';
   });
+  protoUpdate();
 }
 
 // ── Diagramm ──────────────────────────────────────────────
@@ -1239,6 +1298,200 @@ function setQuest(q){
   showOpInput();
   run();
 }
+
+// ── Protokoll zur Planung ─────────────────────────────────
+// Eine Zeile je behandelter Fuge. Die Liste ist zugleich der Spaltenkopf der Studientabelle.
+const PROTO_COLS = ["Code","Protokoll erstellt am","Rechnerversion","Untersuchungsdatum","OP-Datum geplant","Geschlecht","Ursache","Alter bei Untersuchung (Monate)","Skelettalter (Monate)","Größe bei Untersuchung (cm)","Bein","Fuge","Implantat","Fehlstellung","Rechnen nach","Winkel vor OP (°)","mBA vor OP (°, + = X-Bein)","mBA aus Gelenkwinkeln berechnet","Zielwert (°)","Überkorrektur (°)","Korrektur geplant (°)","Fugenbreite (cm)","Knochenlänge vor OP (cm)","Dauer Modell Skelettalter (Monate)","Dauer Modell Lebensalter (Monate)","Dauer Studienwert (Monate)","OP-Datum","Größe bei OP (cm)","Datum Kontrolle","Winkel Kontrolle (°)","mBA Kontrolle (°, + = X-Bein)","Knochenlänge Kontrolle (cm)","Größe bei Kontrolle (cm)","Datum Entfernung","Bemerkung"];
+const CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   // ohne 0/O und 1/I
+const newCode = () => 'HE-' + [...crypto.getRandomValues(new Uint8Array(6))].map(x => CODE_CHARS[x % 32]).join('');
+let code = newCode(), usedSig = null, usedAt = null, armed = null;
+
+const version = () => document.querySelector('.verline b').textContent;
+const de = (v, digits=1) => v === null || v === undefined || !isFinite(v) ? '' : v.toFixed(digits).replace('.', ',');
+const deDate = d => d ? fmtDate(d) : '';
+const signature = () => JSON.stringify([mode, ...['sex','targetF','targetT','axisTarget','extra','dob','exam','ageY','ageM',
+  'boneY','boneM','pexam','pop','pheight','pcause', ...SIDES.flatMap(side => LEG_FIELDS.map(id => id+'_'+side))].map(id => $(id).value)]);
+
+function protoData(){
+  const sex = $('sex').value, exam = parseDate($('pexam').value), op = parseDate($('pop').value);
+  const delta = exam && op ? (op - exam)/DAY/YEAR : 0;      // Jahre von der Untersuchung bis zur OP
+  const ages = COLS.map(col => col.age());                  // [Skelettalter, Lebensalter] bei Untersuchung
+  const start = op || exam;
+  const after = months => start && months !== null ? new Date(start.getTime() + months*30.4375*DAY) : null;
+  const rows = [], problems = [], notes = [];
+  if(!exam) problems.push('Untersuchungsdatum fehlt.');
+  if(exam && op && op < exam) problems.push('Das OP-Datum liegt vor der Untersuchung.');
+  if(ages[0] === null && ages[1] === null) problems.push('Skelettalter oder Lebensalter fehlt.');
+
+  for(const side of SIDES){
+    if(!hasInput(side)) continue;
+    for(const t of tasks(side)){
+      if(t.msg){ problems.push(Side[side]+': '+t.msg); continue; }
+      if(!(t.alpha > 0)) continue;
+      const model = COLS.map((col, i) => {
+        if(ages[i] === null) return null;
+        const g = growth(col, sex, side);
+        if(g.msg){ problems.push(Side[side]+': '+g.msg); return null; }
+        if(!hasWidth(g, t)){ problems.push(Side[side]+': Fugenbreite fehlt.'); return null; }
+        const t0 = g.age + delta, t1 = done(g, t, t0, t.alpha);
+        return {g, t0, t1, months: t1 === null ? null : (t1 - t0)*12};
+      });
+      const rate = t.parts.reduce((sum, k) => sum + RATE[impl(side)][k], 0);
+      for(const k of t.parts){
+        const byJoint = $('mode_'+side).value === 'joint';
+        const length = num('len'+k+'_'+side), a = axis(side), m = model.find(x => x && x.t1 !== null);
+        const share = t.parts.length === 1 ? t.alpha : m ? m.g.bone[k].max(m.t0) - m.g.bone[k].max(m.t1) : null;
+        if(length === null) notes.push(Side[side]+', '+BONES[k].bone+'länge fehlt: es wird mit dem Durchschnitt gerechnet.');
+        rows.push({side, k, t, model, length, axis:a, share, study: t.alpha/rate,
+          width: num('width'+k+'_'+side), angle: angle(k, side),
+          target: byJoint ? num('target'+k) : num('axisTarget'), byJoint, implant: IMPLANT[impl(side)].one});
+      }
+    }
+  }
+  if(!rows.length && !problems.length) problems.push('Noch keine Korrektur eingetragen.');
+  if(!op) notes.push('Kein OP-Datum: gerechnet ab dem Untersuchungsdatum.');
+  else if(delta > 1) notes.push('Zwischen Untersuchung und OP liegt mehr als ein Jahr. Bitte neu untersuchen.');
+  if(!$('pcause').value) notes.push('Ursache nicht gewählt.');
+  return {sex, exam, op, delta, ages, rows, problems:[...new Set(problems)], notes:[...new Set(notes)], after};
+}
+
+const monthsText = m => m === null ? 'reicht nicht' : de(m);
+
+function protoRows(d){
+  return d.rows.map(r => {
+    const v = {
+      "Code":code, "Protokoll erstellt am":usedAt, "Rechnerversion":version(),
+      "Untersuchungsdatum":deDate(d.exam), "OP-Datum geplant":deDate(d.op),
+      "Geschlecht":d.sex, "Ursache":$('pcause').value,
+      "Alter bei Untersuchung (Monate)": d.ages[1] === null ? '' : String(Math.round(d.ages[1]*12)),
+      "Skelettalter (Monate)": d.ages[0] === null ? '' : String(Math.round(d.ages[0]*12)),
+      "Größe bei Untersuchung (cm)":de(num('pheight')),
+      "Bein": r.side === 'r' ? 'rechts' : 'links', "Fuge":BONES[r.k].bone, "Implantat":r.implant,
+      "Fehlstellung": r.t.valgus ? 'X-Bein' : 'O-Bein', "Rechnen nach": r.byJoint ? 'Gelenkwinkel' : 'Beinachse',
+      "Winkel vor OP (°)":de(r.angle), "mBA vor OP (°, + = X-Bein)": r.axis ? de(r.axis.v) : '',
+      "mBA aus Gelenkwinkeln berechnet": r.axis ? (r.axis.computed ? 'ja' : 'nein') : '',
+      "Zielwert (°)":de(r.target), "Überkorrektur (°)":de(num('extra') ?? 0), "Korrektur geplant (°)":de(r.share),
+      "Fugenbreite (cm)":de(r.width), "Knochenlänge vor OP (cm)":de(r.length),
+      "Dauer Modell Skelettalter (Monate)": r.model[0] ? monthsText(r.model[0].months) : '',
+      "Dauer Modell Lebensalter (Monate)": r.model[1] ? monthsText(r.model[1].months) : '',
+      "Dauer Studienwert (Monate)":de(r.study)
+    };
+    return PROTO_COLS.map(name => String(v[name] ?? '').replace(/[\t\r\n]+/g, ' '));
+  });
+}
+
+function protoHtml(d){
+  const line = (name, cells) => '<tr><th>'+name+'</th>'+cells.map(c => '<td>'+c+'</td>').join('')+'</tr>';
+  const each = f => d.rows.map(f);
+  const end = m => m === null ? 'reicht nicht bis Wachstumsende' : de(m)+' Mon., bis '+deDate(d.after(m));
+  const age = a => a === null ? '–' : fmtAge(a);
+  return '<h1>Planungsprotokoll Hemiepiphyseodese</h1>'
+    + '<div class="pcodebig">'+code+'</div>'
+    + '<div>Kinderorthopädie im Emil-von-Behring-Krankenhaus · erstellt am '+usedAt+' · Rechner Entwurf '+version()+', nicht klinisch geprüft</div>'
+    + '<table>'
+    + line('Untersuchung', [deDate(d.exam)]) + line('OP geplant', [d.op ? deDate(d.op) : 'nicht angegeben'])
+    + line('Geschlecht / Ursache', [(d.sex === 'm' ? 'männlich' : 'weiblich')+' / '+($('pcause').value || '–')])
+    + line('Lebensalter / Skelettalter bei Untersuchung', [age(d.ages[1])+' / '+age(d.ages[0])])
+    + line('Größe bei Untersuchung', [num('pheight') === null ? '–' : de(num('pheight'))+' cm'])
+    + '</table>'
+    + $('legAll').outerHTML.replace('id="legAll"', '')
+    + '<table>'
+    + line('', each(r => '<b>'+Side[r.side]+', '+BONES[r.k].bone+'</b>'))
+    + line('Implantat', each(r => placement(impl(r.side), r.t.valgus, false)))
+    + line('Winkel vor OP → Ziel', each(r => r.byJoint ? BONES[r.k].angle+' '+de(r.angle)+'° → '+de(r.target)+'°' : 'mBA '+axisText(r.axis.v).replace('.', ',')+' → '+de(r.target)+'°'))
+    + line('Mechanische Beinachse', each(r => r.axis ? axisText(r.axis.v).replace('.', ',')+(r.axis.computed ? ' (berechnet)' : '') : '–'))
+    + line('Korrektur geplant', each(r => r.share === null ? '–' : de(r.share)+'°'+(r.t.parts.length > 1 ? ' (Anteil)' : '')))
+    + line('Fugenbreite', each(r => de(r.width)+' cm'))
+    + line('Knochenlänge', each(r => r.length === null ? 'nicht gemessen' : de(r.length)+' cm'))
+    + line('Modell, Skelettalter', each(r => r.model[0] ? end(r.model[0].months) : '–'))
+    + line('Modell, Lebensalter', each(r => r.model[1] ? end(r.model[1].months) : '–'))
+    + line('Studienwert (Park 2018)', each(r => end(r.study)))
+    + '</table>'
+    + '<div>Dauer ab '+(d.op ? 'geplantem OP-Datum; Skelett- und Lebensalter sind um die Zeit bis zur OP fortgeschrieben' : 'Untersuchungsdatum')+'.'
+    + (num('extra') ? ' Überkorrektur '+de(num('extra'))+'° je Implantat.' : '')
+    + ' Über die Entfernung des Implantats entscheidet die Röntgenkontrolle.</div>'
+    + '<table class="hand">'
+    + line('', ['bei OP', 'Kontrolle', 'Entfernung'])
+    + line('Datum', ['','','']) + line('Größe (cm)', ['','',''])
+    + each(r => line(Side[r.side]+', '+BONES[r.k].bone+': Winkel (°) / Länge (cm)', ['','',''])).join('')
+    + line('Bemerkung / Unterschrift', ['','',''])
+    + '</table>';
+}
+
+function protoUpdate(){
+  if(mode === 'dob') $('pexam').value = $('exam').value;
+  $('pexam').disabled = mode === 'dob';
+  const d = protoData(), changed = usedSig !== null && signature() !== usedSig;
+  $('pcode').textContent = code;
+  $('pchanged').hidden = !changed;
+  $('pprint').disabled = $('pcopy').disabled = changed || d.problems.length > 0;
+  $('pinfo').innerHTML = d.problems.length
+    ? '<span class="muted">Für das Protokoll fehlt noch: '+d.problems.join(' ')+'</span>'
+    : 'Enthalten: '+d.rows.map(r => Side[r.side]+' '+BONES[r.k].bone+' ('+r.implant+')').join(', ')+'.'
+      + d.notes.map(n => '<span class="warnline">'+n+'</span>').join('');
+  $('pmsg').textContent = '';
+  $('pfallback').hidden = true;
+}
+
+// Beim ersten Ausdrucken oder Kopieren werden Code und Zeitpunkt an die Eingaben gebunden
+function fix(){
+  if(usedSig === null){
+    usedSig = signature();
+    const now = new Date();
+    usedAt = fmtDate(now)+' '+now.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  }
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  const area = $('pfallback');
+  area.hidden = false; area.value = text; area.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  area.hidden = ok;
+  return ok;
+}
+const copied = (ok, what) => { $('pmsg').textContent = ok ? what : 'Kopieren ging nicht automatisch: Text unten markieren und kopieren.'; };
+
+$('pprint').addEventListener('click', () => {
+  fix();
+  $('protocol').innerHTML = protoHtml(protoData());
+  document.body.classList.add('printing');
+  window.print();
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+$('pcopy').addEventListener('click', async () => {
+  fix();
+  const rows = protoRows(protoData());
+  copied(await copyText(rows.map(r => r.join('\t')).join('\n')),
+         rows.length+(rows.length === 1 ? ' Zeile' : ' Zeilen')+' kopiert ('+code+'). In der Studientabelle in die erste freie Zelle unter „Code“ einfügen.');
+});
+$('phead').addEventListener('click', async () =>
+  copied(await copyText(PROTO_COLS.join('\t')), 'Überschriften kopiert. In Excel in Zelle A1 einfügen.'));
+$('pkeep').addEventListener('click', () => { usedSig = null; protoUpdate(); });
+$('pother').addEventListener('click', () => { usedSig = null; code = newCode(); protoUpdate(); });
+
+// Alles leeren, erst nach zweitem Klick
+$('pclear').addEventListener('click', () => {
+  const button = $('pclear');
+  if(!armed){
+    button.textContent = 'Wirklich alles leeren? Nochmal klicken';
+    armed = setTimeout(() => { armed = null; button.textContent = 'Nächstes Kind: alles leeren'; }, 4000);
+    return;
+  }
+  clearTimeout(armed); armed = null;
+  button.textContent = 'Nächstes Kind: alles leeren';
+  try{ sessionStorage.removeItem('uebernahme_achsen'); }catch(e){}
+  document.querySelectorAll('input:not([type=hidden])').forEach(el => { el.value = el.defaultValue; });
+  document.querySelectorAll('select').forEach(el => { el.selectedIndex = Math.max(0, [...el.options].findIndex(o => o.defaultSelected)); });
+  for(const side of SIDES) $('imp_'+side).value = 'plate';
+  $('exam').value = $('pexam').value = isoDate(new Date());
+  $('protocol').innerHTML = '';
+  $('handover')?.remove();
+  usedSig = null; code = newCode();
+  setMode('age'); setBasis('Bone'); setQuest('now');
+});
+['pexam','pop','pheight','pcause'].forEach(id => $(id).addEventListener('input', run));
+$('pexam').value = isoDate(new Date());
 
 $('exam').value = isoDate(new Date());
 

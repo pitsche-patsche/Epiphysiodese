@@ -110,6 +110,9 @@ distalem Femur und/oder proximaler Tibia mit Platte oder Schraube. **Noch nicht 
 2017;12:104 (CC BY 4.0); Bein-Multiplikatoren geglättet. Die Studienwerte zur Korrekturgeschwindigkeit stehen
 mit Quellen auf der Seite; ausgewertet wurden nur die Zusammenfassungen.
 
+Ein Planungsprotokoll hält die Vorhersage mit einem zufälligen Code fest (Ausdruck und Zeilen für eine Tabelle).
+Die Seite speichert und überträgt dabei nichts.
+
 ## Kontakt
 
 Kinderorthopädie im Emil-von-Behring-Krankenhaus
