@@ -313,10 +313,12 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
   #protocol .pcodebig{font-size:20pt;font-weight:700;letter-spacing:.08em;margin:1mm 0 2mm}
   #protocol table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:2mm 0}
   #protocol th,#protocol td{border:0.3mm solid #999;padding:.5mm 1.5mm;text-align:left;vertical-align:top}
-  #protocol svg{display:block;width:44mm;margin:1mm auto}
-  #protocol .hand td{height:6.5mm}
+  #protocol svg{display:block;width:42mm;margin:0 auto}
+  #protocol .hand td{height:6mm}
   @page{size:A4;margin:11mm}
 }
+#wrapBoneDoc,#wrapBoneApp{margin-bottom:8px;padding-left:8px;border-left:3px solid transparent}
+#wrapBoneDoc.used,#wrapBoneApp.used{border-left-color:var(--signal)}
 .targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin-top:14px;align-items:end}
 .targets label{font-size:12px;line-height:1.3}
 .finding{margin:12px 0 4px;font-size:14px;line-height:1.5}
@@ -419,8 +421,9 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
       <div class="colhead">Lebensalter</div>
 
       <div>
-        <div class="modes">
-          <button type="button" aria-pressed="true"><span class="lbl-long">Alter eingeben</span><span class="lbl-short">Alter</span></button>
+        <div class="modes" role="group" aria-label="Mit welchem Skelettalter soll gerechnet werden?">
+          <button type="button" id="srcDoc" aria-pressed="true"><span class="lbl-long">Ärztlich rechnen</span><span class="lbl-short">Arzt</span></button>
+          <button type="button" id="srcApp" aria-pressed="false"><span class="lbl-long">Mit App-Wert rechnen</span><span class="lbl-short">App</span></button>
         </div>
       </div>
       <div>
@@ -431,11 +434,21 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
       </div>
 
       <div>
-        <label for="boneY">Skelettalter</label>
-        <div class="agein">
-          <input id="boneY" type="number" step="1" min="4" max="20" aria-label="Skelettalter, Jahre"><span>J.</span>
-          <input id="boneM" type="number" step="1" min="0" max="11" aria-label="Skelettalter, Monate"><span>Mon.</span>
+        <div class="field" id="wrapBoneDoc">
+          <label for="boneDocY">Skelettalter ärztlich</label>
+          <div class="agein">
+            <input id="boneDocY" type="number" step="1" min="4" max="20" aria-label="Skelettalter ärztlich, Jahre"><span>J.</span>
+            <input id="boneDocM" type="number" step="1" min="0" max="11" aria-label="Skelettalter ärztlich, Monate"><span>Mon.</span>
+          </div>
         </div>
+        <div class="field" id="wrapBoneApp">
+          <label for="boneAppY">Skelettalter aus der App</label>
+          <div class="agein">
+            <input id="boneAppY" type="number" step="1" min="4" max="20" aria-label="Skelettalter aus der App, Jahre"><span>J.</span>
+            <input id="boneAppM" type="number" step="1" min="0" max="11" aria-label="Skelettalter aus der App, Monate"><span>Mon.</span>
+          </div>
+        </div>
+        <input type="hidden" id="boneY"><input type="hidden" id="boneM">
       </div>
       <div>
         <div class="field" id="wrapAge">
@@ -599,6 +612,8 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
 <br><br>
 <b>Platte oder Schraube.</b> Die Platte liegt auf der Seite, die gebremst wird. Die Schraube wird von der Gegenseite eingebracht und kreuzt schräg die zu bremsende Seite der Fuge; beim X-Bein am distalen Femur also von lateral nach medial. Höchstkorrektur, Dauer im Rechenmodell, Tabellen und Diagramme sind für beide gleich. Unter jedem Ergebnis steht zusätzlich die Dauer nach veröffentlichten Geschwindigkeiten (Tabelle unten). Sie sind Mittelwerte und berücksichtigen das Restwachstum nicht.
 <br><br>
+<b>Skelettalter.</b> Der ärztliche Wert und der Wert der App werden getrennt festgehalten, das Protokoll rechnet die Dauer mit beiden. Für den Vergleich das eigene Skelettalter bestimmen, bevor die App benutzt wird.
+<br><br>
 <b>Protokoll.</b> Der Code wird zufällig erzeugt und enthält nichts über das Kind. Liegt ein OP-Datum nach der Untersuchung, werden Skelett- und Lebensalter um diese Zeit fortgeschrieben; die Knochenlänge ist die bei der Untersuchung gemessene. Welcher Code zu welchem Kind gehört, muss getrennt festgehalten werden.
 <br><br>
 <b>Genauigkeit.</b> In der Übersicht von Wu et al. (22 Studien, überwiegend schwache Evidenz) lag die tatsächliche Korrekturgeschwindigkeit bei 55 % der ausgewerteten Einzelfälle außerhalb des vorhergesagten Bereichs: 46 % langsamer, 10 % schneller. Unsicherer ist die Vorhersage ab etwa 10 Jahren und bei nicht idiopathischen Fehlstellungen (z. B. Blount, Rachitis, Skelettdysplasie). Ab Beginn des Wachstumsschubs ist das Skelettalter vorzuziehen.
@@ -629,7 +644,7 @@ Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und klini
 <footer>
   <b>Kinderorthopädie im Emil-von-Behring-Krankenhaus</b> ·
   <a href="mailto:peter.schmid@helios-gesundheit.de">peter.schmid@helios-gesundheit.de</a><br>
-  <span class="verline">Entwurf <b>v14</b></span>
+  <span class="verline">Entwurf <b>v15</b></span>
 </footer>
 
 <script>
@@ -1044,7 +1059,24 @@ function tableHtml(g, t0, series, from){
   }).join('');
 }
 
+// Zwei Skelettalter-Werte; der gewählte (sonst der ärztliche, sonst der der App) fließt in die Rechnung ein
+const SOURCE = {Doc:'ärztlich', App:'App'};
+let boneChoice = null;
+function boneSource(){
+  const has = k => ['Y','M'].some(u => $('bone'+k+u).value.trim() !== '');
+  return boneChoice || (!has('Doc') && has('App') ? 'App' : 'Doc');
+}
+function syncBone(){
+  const used = boneSource();
+  for(const u of ['Y','M']) $('bone'+u).value = $('bone'+used+u).value;
+  for(const k of Object.keys(SOURCE)){
+    $('src'+k).setAttribute('aria-pressed', k === used);
+    $('wrapBone'+k).classList.toggle('used', k === used);
+  }
+}
+
 function run(){
+  syncBone();
   const sex = $('sex').value;
 
   if(mode === 'dob'){
@@ -1301,34 +1333,39 @@ function setQuest(q){
 
 // ── Protokoll zur Planung ─────────────────────────────────
 // Eine Zeile je behandelter Fuge. Die Liste ist zugleich der Spaltenkopf der Studientabelle.
-const PROTO_COLS = ["Code","Protokoll erstellt am","Rechnerversion","Untersuchungsdatum","OP-Datum geplant","Geschlecht","Ursache","Alter bei Untersuchung (Monate)","Skelettalter (Monate)","Größe bei Untersuchung (cm)","Bein","Fuge","Implantat","Fehlstellung","Rechnen nach","Winkel vor OP (°)","mBA vor OP (°, + = X-Bein)","mBA aus Gelenkwinkeln berechnet","Zielwert (°)","Überkorrektur (°)","Korrektur geplant (°)","Fugenbreite (cm)","Knochenlänge vor OP (cm)","Dauer Modell Skelettalter (Monate)","Dauer Modell Lebensalter (Monate)","Dauer Studienwert (Monate)","OP-Datum","Größe bei OP (cm)","Datum Kontrolle","Winkel Kontrolle (°)","mBA Kontrolle (°, + = X-Bein)","Knochenlänge Kontrolle (cm)","Größe bei Kontrolle (cm)","Datum Entfernung","Bemerkung"];
+const PROTO_COLS = ["Code","Protokoll erstellt am","Rechnerversion","Untersuchungsdatum","OP-Datum geplant","Geschlecht","Ursache","Alter bei Untersuchung (Monate)","Skelettalter ärztlich (Monate)","Skelettalter App (Monate)","Gerechnet mit","Größe bei Untersuchung (cm)","Bein","Fuge","Implantat","Fehlstellung","Rechnen nach","Winkel vor OP (°)","mBA vor OP (°, + = X-Bein)","mBA aus Gelenkwinkeln berechnet","Zielwert (°)","Überkorrektur (°)","Korrektur geplant (°)","Fugenbreite (cm)","Knochenlänge vor OP (cm)","Dauer Modell Skelettalter ärztlich (Monate)","Dauer Modell Skelettalter App (Monate)","Dauer Modell Lebensalter (Monate)","Dauer Studienwert (Monate)","OP-Datum","Größe bei OP (cm)","Datum Kontrolle","Winkel Kontrolle (°)","mBA Kontrolle (°, + = X-Bein)","Knochenlänge Kontrolle (cm)","Größe bei Kontrolle (cm)","Datum Entfernung","Bemerkung"];
 const CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   // ohne 0/O und 1/I
 const newCode = () => 'HE-' + [...crypto.getRandomValues(new Uint8Array(6))].map(x => CODE_CHARS[x % 32]).join('');
 let code = newCode(), usedSig = null, usedAt = null, armed = null;
 
+// Für das Protokoll wird mit beiden Skelettaltern und dem Lebensalter gerechnet
+const protoCols = () => [...Object.keys(SOURCE).map(k => ({...COLS[0], age: () => readAge('bone'+k)})), COLS[1]];
+const usedIndex = () => basis === 'Chron' ? 2 : boneSource() === 'App' ? 1 : 0;
+const usedText = () => basis === 'Chron' ? 'Lebensalter' : 'Skelettalter '+SOURCE[boneSource()];
 const version = () => document.querySelector('.verline b').textContent;
 const de = (v, digits=1) => v === null || v === undefined || !isFinite(v) ? '' : v.toFixed(digits).replace('.', ',');
 const deDate = d => d ? fmtDate(d) : '';
-const signature = () => JSON.stringify([mode, ...['sex','targetF','targetT','axisTarget','extra','dob','exam','ageY','ageM',
-  'boneY','boneM','pexam','pop','pheight','pcause', ...SIDES.flatMap(side => LEG_FIELDS.map(id => id+'_'+side))].map(id => $(id).value)]);
+const signature = () => JSON.stringify([mode, basis, boneSource(), ...['sex','targetF','targetT','axisTarget','extra','dob','exam','ageY','ageM',
+  'boneY','boneM','boneDocY','boneDocM','boneAppY','boneAppM','pexam','pop','pheight','pcause', ...SIDES.flatMap(side => LEG_FIELDS.map(id => id+'_'+side))].map(id => $(id).value)]);
 
 function protoData(){
   const sex = $('sex').value, exam = parseDate($('pexam').value), op = parseDate($('pop').value);
   const delta = exam && op ? (op - exam)/DAY/YEAR : 0;      // Jahre von der Untersuchung bis zur OP
-  const ages = COLS.map(col => col.age());                  // [Skelettalter, Lebensalter] bei Untersuchung
+  const cols = protoCols();
+  const ages = cols.map(col => col.age());                  // [ärztlich, App, Lebensalter] bei Untersuchung
   const start = op || exam;
   const after = months => start && months !== null ? new Date(start.getTime() + months*30.4375*DAY) : null;
   const rows = [], problems = [], notes = [];
   if(!exam) problems.push('Untersuchungsdatum fehlt.');
   if(exam && op && op < exam) problems.push('Das OP-Datum liegt vor der Untersuchung.');
-  if(ages[0] === null && ages[1] === null) problems.push('Skelettalter oder Lebensalter fehlt.');
+  if(ages.every(a => a === null)) problems.push('Skelettalter oder Lebensalter fehlt.');
 
   for(const side of SIDES){
     if(!hasInput(side)) continue;
     for(const t of tasks(side)){
       if(t.msg){ problems.push(Side[side]+': '+t.msg); continue; }
       if(!(t.alpha > 0)) continue;
-      const model = COLS.map((col, i) => {
+      const model = cols.map((col, i) => {
         if(ages[i] === null) return null;
         const g = growth(col, sex, side);
         if(g.msg){ problems.push(Side[side]+': '+g.msg); return null; }
@@ -1339,7 +1376,7 @@ function protoData(){
       const rate = t.parts.reduce((sum, k) => sum + RATE[impl(side)][k], 0);
       for(const k of t.parts){
         const byJoint = $('mode_'+side).value === 'joint';
-        const length = num('len'+k+'_'+side), a = axis(side), m = model.find(x => x && x.t1 !== null);
+        const length = num('len'+k+'_'+side), a = axis(side), m = [model[usedIndex()], ...model].find(x => x && x.t1 !== null);
         const share = t.parts.length === 1 ? t.alpha : m ? m.g.bone[k].max(m.t0) - m.g.bone[k].max(m.t1) : null;
         if(length === null) notes.push(Side[side]+', '+BONES[k].bone+'länge fehlt: es wird mit dem Durchschnitt gerechnet.');
         rows.push({side, k, t, model, length, axis:a, share, study: t.alpha/rate,
@@ -1363,8 +1400,10 @@ function protoRows(d){
       "Code":code, "Protokoll erstellt am":usedAt, "Rechnerversion":version(),
       "Untersuchungsdatum":deDate(d.exam), "OP-Datum geplant":deDate(d.op),
       "Geschlecht":d.sex, "Ursache":$('pcause').value,
-      "Alter bei Untersuchung (Monate)": d.ages[1] === null ? '' : String(Math.round(d.ages[1]*12)),
-      "Skelettalter (Monate)": d.ages[0] === null ? '' : String(Math.round(d.ages[0]*12)),
+      "Alter bei Untersuchung (Monate)": d.ages[2] === null ? '' : String(Math.round(d.ages[2]*12)),
+      "Skelettalter ärztlich (Monate)": d.ages[0] === null ? '' : String(Math.round(d.ages[0]*12)),
+      "Skelettalter App (Monate)": d.ages[1] === null ? '' : String(Math.round(d.ages[1]*12)),
+      "Gerechnet mit": usedText(),
       "Größe bei Untersuchung (cm)":de(num('pheight')),
       "Bein": r.side === 'r' ? 'rechts' : 'links', "Fuge":BONES[r.k].bone, "Implantat":r.implant,
       "Fehlstellung": r.t.valgus ? 'X-Bein' : 'O-Bein', "Rechnen nach": r.byJoint ? 'Gelenkwinkel' : 'Beinachse',
@@ -1372,8 +1411,9 @@ function protoRows(d){
       "mBA aus Gelenkwinkeln berechnet": r.axis ? (r.axis.computed ? 'ja' : 'nein') : '',
       "Zielwert (°)":de(r.target), "Überkorrektur (°)":de(num('extra') ?? 0), "Korrektur geplant (°)":de(r.share),
       "Fugenbreite (cm)":de(r.width), "Knochenlänge vor OP (cm)":de(r.length),
-      "Dauer Modell Skelettalter (Monate)": r.model[0] ? monthsText(r.model[0].months) : '',
-      "Dauer Modell Lebensalter (Monate)": r.model[1] ? monthsText(r.model[1].months) : '',
+      "Dauer Modell Skelettalter ärztlich (Monate)": r.model[0] ? monthsText(r.model[0].months) : '',
+      "Dauer Modell Skelettalter App (Monate)": r.model[1] ? monthsText(r.model[1].months) : '',
+      "Dauer Modell Lebensalter (Monate)": r.model[2] ? monthsText(r.model[2].months) : '',
       "Dauer Studienwert (Monate)":de(r.study)
     };
     return PROTO_COLS.map(name => String(v[name] ?? '').replace(/[\t\r\n]+/g, ' '));
@@ -1391,7 +1431,8 @@ function protoHtml(d){
     + '<table>'
     + line('Untersuchung', [deDate(d.exam)]) + line('OP geplant', [d.op ? deDate(d.op) : 'nicht angegeben'])
     + line('Geschlecht / Ursache', [(d.sex === 'm' ? 'männlich' : 'weiblich')+' / '+($('pcause').value || '–')])
-    + line('Lebensalter / Skelettalter bei Untersuchung', [age(d.ages[1])+' / '+age(d.ages[0])])
+    + line('Lebensalter bei Untersuchung', [age(d.ages[2])])
+    + line('Skelettalter ärztlich / App', [age(d.ages[0])+' / '+age(d.ages[1])+' · gerechnet mit '+usedText()])
     + line('Größe bei Untersuchung', [num('pheight') === null ? '–' : de(num('pheight'))+' cm'])
     + '</table>'
     + $('legAll').outerHTML.replace('id="legAll"', '')
@@ -1403,8 +1444,8 @@ function protoHtml(d){
     + line('Korrektur geplant', each(r => r.share === null ? '–' : de(r.share)+'°'+(r.t.parts.length > 1 ? ' (Anteil)' : '')))
     + line('Fugenbreite', each(r => de(r.width)+' cm'))
     + line('Knochenlänge', each(r => r.length === null ? 'nicht gemessen' : de(r.length)+' cm'))
-    + line('Modell, Skelettalter', each(r => r.model[0] ? end(r.model[0].months) : '–'))
-    + line('Modell, Lebensalter', each(r => r.model[1] ? end(r.model[1].months) : '–'))
+    + ['Skelettalter ärztlich', 'Skelettalter App', 'Lebensalter'].map((name, i) =>
+        d.ages[i] === null ? '' : line('Modell, '+name, each(r => r.model[i] ? end(r.model[i].months) : '–'))).join('')
     + line('Studienwert (Park 2018)', each(r => end(r.study)))
     + '</table>'
     + '<div>Dauer ab '+(d.op ? 'geplantem OP-Datum; Skelett- und Lebensalter sind um die Zeit bis zur OP fortgeschrieben' : 'Untersuchungsdatum')+'.'
@@ -1487,7 +1528,7 @@ $('pclear').addEventListener('click', () => {
   $('exam').value = $('pexam').value = isoDate(new Date());
   $('protocol').innerHTML = '';
   $('handover')?.remove();
-  usedSig = null; code = newCode();
+  usedSig = null; code = newCode(); boneChoice = null;
   setMode('age'); setBasis('Bone'); setQuest('now');
 });
 ['pexam','pop','pheight','pcause'].forEach(id => $(id).addEventListener('input', run));
@@ -1500,9 +1541,10 @@ for(const side of SIDES) for(const id of ['angleF','angleT']) $(id+'_'+side).add
 document.querySelectorAll('.impbtn').forEach(b => b.addEventListener('click', () => { $('imp_'+b.dataset.side).value = b.dataset.imp; run(); }));
 document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => copyLeg(b.dataset.to)));
 ['sex','targetF','targetT','axisTarget','extra','dob','exam','opdate',
- 'ageY','ageM','boneY','boneM','opageY','opageM','opageBoneY','opageBoneM',
+ 'ageY','ageM','boneDocY','boneDocM','boneAppY','boneAppM','opageY','opageM','opageBoneY','opageBoneM',
  ...SIDES.flatMap(side => LEG_FIELDS.map(id => id+'_'+side))]
   .forEach(id => $(id).addEventListener('input', run));
+for(const k of Object.keys(SOURCE)) $('src'+k).addEventListener('click', () => { boneChoice = k; run(); });
 $('useBone').addEventListener('click', () => setBasis('Bone'));
 $('useChron').addEventListener('click', () => setBasis('Chron'));
 $('modeAge').addEventListener('click', () => setMode('age'));

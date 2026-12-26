@@ -1,7 +1,7 @@
 // Eigener Service Worker des Achsen-Rechners: erst Netz (neue Fassungen sofort), ohne Netz aus dem Speicher.
 // Die Version setzt scripts/build_achsen_web.py ein. Cache-Namen beginnen mit „achsen-“; der Service Worker
 // des Hochwuchs-Rechners lässt sie deshalb stehen.
-const CACHE = 'achsen-v14';
+const CACHE = 'achsen-v15';
 const ASSETS = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -111,6 +111,7 @@ distalem Femur und/oder proximaler Tibia mit Platte oder Schraube. **Noch nicht 
 mit Quellen auf der Seite; ausgewertet wurden nur die Zusammenfassungen.
 
 Ein Planungsprotokoll hält die Vorhersage mit einem zufälligen Code fest (Ausdruck und Zeilen für eine Tabelle).
+Ärztlich bestimmtes Skelettalter und Wert aus der Skelettalter-App werden getrennt festgehalten.
 Die Seite speichert und überträgt dabei nichts.
 
 ## Kontakt
