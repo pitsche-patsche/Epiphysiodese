@@ -114,6 +114,12 @@ Ein Planungsprotokoll hält die Vorhersage mit einem zufälligen Code fest (Ausd
 Ärztlich bestimmtes Skelettalter und Wert aus der Skelettalter-App werden getrennt festgehalten.
 Die Seite speichert und überträgt dabei nichts.
 
+## Auswertung eigener Fälle (Entwurf)
+
+Unter [`auswertung/`](https://pitsche-patsche.github.io/Epiphysiodese/auswertung/): Tabelle behandelter Fälle aus
+Excel einfügen, angezeigt werden Korrekturgeschwindigkeit, Vergleich zweier Messungen und Wachstum gegen Paley.
+Die Auswertung läuft im Browser, die Seite kann keine Daten übertragen. Statistisch nicht geprüft.
+
 ## Kontakt
 
 Kinderorthopädie im Emil-von-Behring-Krankenhaus

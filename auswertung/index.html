@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Auswertung Hemiepiphyseodese</title>
+<style>
+  :root{--ink:#1d2327;--muted:#5d6b73;--rule:#d8dee2;--signal:#2F6F68;--alert:#a8261d;--card:#fff;--page:#f6f7f8;--s1:#257de0;--s2:#f47230}
+  *{box-sizing:border-box}
+  body{margin:0 auto;max-width:980px;padding:22px 16px 60px;font:15px/1.5 -apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--page)}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 8px} h3{font-size:14px;margin:18px 0 6px}
+  .sub,.muted{color:var(--muted)} .sub{margin:0 0 14px}
+  .safe{border:1px solid var(--signal);background:#eef6f4;border-radius:8px;padding:11px 14px}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin-top:14px}
+  textarea{width:100%;height:120px;font:12px ui-monospace,Menlo,monospace;padding:8px;border:1px solid var(--rule);border-radius:4px}
+  button,select,input{font:inherit;font-size:14px}
+  button{padding:8px 13px;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer}
+  button.main{border-color:var(--signal);color:var(--signal);font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:right;vertical-align:top}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--muted);font-weight:600;border-bottom:2px solid var(--rule)}
+  .wrap{overflow-x:auto}
+  .small{font-size:13px}
+  .flag{color:var(--alert);font-weight:600}
+  .few{color:var(--muted)}
+  .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .map fieldset{border:1px solid var(--rule);border-radius:6px;padding:8px 10px;margin:0}
+  .map legend{font-size:13px;font-weight:600}
+  .map label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;margin-top:4px}
+  .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+  figure{margin:0;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:10px}
+  figcaption{font-size:13.5px;font-weight:600;margin-bottom:4px}
+  svg text{font-size:11px;fill:var(--muted)}
+  .key{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 12px}
+  #demoflag{border:2px solid var(--alert);color:var(--alert);font-weight:700;border-radius:8px;padding:9px 14px;margin-top:14px}
+  [hidden]{display:none!important}
+  @media print{body{background:#fff;max-width:none;padding:0}.noprint{display:none!important}.card,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<h1>Auswertung Hemiepiphyseodese</h1>
+<p class="sub">Korrekturgeschwindigkeit aus eigenen Fällen. Entwurf, nicht statistisch geprüft.</p>
+<div class="safe"><b>Die Daten bleiben auf diesem Rechner.</b> Die Seite speichert nichts und darf keine Verbindung ins Netz aufbauen.
+Angezeigt werden Zusammenfassungen; in den Diagrammen steht jeder Punkt für ein Bein, ohne Nummer oder Namen. Die Spalte „Patienten ID“ wird nicht angezeigt.</div>
+
+<section class="card noprint">
+  <h3 style="margin-top:0">1 · Tabelle einfügen</h3>
+  <div class="small muted">In Excel die ganze Tabelle samt Überschriftenzeile markieren, kopieren und hier einfügen.</div>
+  <textarea id="paste" placeholder="Hier einfügen (cmd+V / Strg+V)" spellcheck="false" autocomplete="off"></textarea>
+  <div class="row">
+    <button type="button" class="main" id="go">Auswerten</button>
+    <label class="small">oder CSV-Datei: <input type="file" id="file" accept=".csv,.tsv,.txt"></label>
+    <button type="button" id="demo">Mit erfundenen Beispieldaten ansehen</button>
+    <button type="button" id="reset">Alles leeren</button>
+  </div>
+  <div id="err" class="flag" role="alert" style="margin-top:8px"></div>
+</section>
+
+<div id="demoflag" hidden>ERFUNDENE BEISPIELDATEN — keine echten Patienten, keine Ergebnisse.</div>
+
+<div id="result" hidden>
+  <section class="card noprint">
+    <h3 style="margin-top:0">2 · Zuordnung prüfen</h3>
+    <div class="small muted">So lese ich die Einträge eurer Spalten. Bitte kontrollieren; bei „nicht werten“ fehlt die Angabe in der Auswertung.</div>
+    <div class="row">
+      <label class="small">Implantat bei diesen Fällen:
+        <select id="implant"><option value="screw" selected>Schraube</option><option value="plate">Platte</option><option value="mixed">gemischt / unbekannt</option></select></label>
+      <label class="small">Mindestabstand OP bis Kontrolle (Tage): <input id="mindays" type="number" value="60" min="1" style="width:80px"></label>
+    </div>
+    <div class="map" id="map" style="margin-top:10px"></div>
+    <div id="cols" class="small" style="margin-top:10px"></div>
+  </section>
+  <div id="out"></div>
+  <div class="row noprint">
+    <button type="button" class="main" id="copy">Ergebnisse als Text kopieren</button>
+    <button type="button" id="print">Drucken</button>
+    <span id="msg" class="small" role="status"></span>
+  </div>
+  <textarea id="fallback" class="noprint" hidden readonly></textarea>
+  <div class="small muted noprint">Im kopierten Text fehlen Gruppen mit weniger als 5 Kindern.</div>
+</div>
+
+<script>
+"use strict";
+const TABLES = {"start":57,"limb":{"m":[1.855,1.843,1.832,1.82,1.807,1.793,1.78,1.767,1.753,1.74,1.728,1.717,1.705,1.693,1.682,1.67,1.662,1.653,1.645,1.637,1.628,1.62,1.612,1.603,1.595,1.587,1.578,1.57,1.562,1.553,1.545,1.537,1.528,1.52,1.512,1.503,1.495,1.487,1.478,1.47,1.462,1.453,1.445,1.437,1.428,1.42,1.413,1.407,1.4,1.393,1.387,1.38,1.373,1.367,1.36,1.353,1.347,1.34,1.335,1.33,1.325,1.32,1.315,1.31,1.305,1.3,1.295,1.29,1.285,1.28,1.273,1.267,1.26,1.253,1.247,1.24,1.237,1.233,1.23,1.227,1.223,1.22,1.213,1.207,1.2,1.193,1.187,1.18,1.177,1.173,1.17,1.167,1.163,1.16,1.155,1.15,1.145,1.14,1.135,1.13,1.125,1.12,1.115,1.11,1.105,1.1,1.097,1.093,1.09,1.087,1.083,1.08,1.077,1.073,1.07,1.067,1.063,1.06,1.057,1.053,1.05,1.047,1.043,1.04,1.037,1.033,1.03,1.027,1.023,1.02,1.018,1.017,1.015,1.013,1.012,1.01,1.01,1.01,1.01,1.01,1.01,1.01,1.008,1.007,1.005,1.003,1.002,1.0],"w":[1.7,1.687,1.673,1.66,1.647,1.633,1.62,1.607,1.593,1.58,1.568,1.557,1.545,1.533,1.522,1.51,1.502,1.493,1.485,1.477,1.468,1.46,1.455,1.45,1.445,1.44,1.435,1.43,1.42,1.41,1.4,1.39,1.38,1.37,1.363,1.357,1.35,1.343,1.337,1.33,1.323,1.317,1.31,1.303,1.297,1.29,1.285,1.28,1.275,1.27,1.265,1.26,1.253,1.247,1.24,1.233,1.227,1.22,1.215,1.21,1.205,1.2,1.195,1.19,1.185,1.18,1.175,1.17,1.165,1.16,1.155,1.15,1.145,1.14,1.135,1.13,1.125,1.12,1.115,1.11,1.105,1.1,1.095,1.09,1.085,1.08,1.075,1.07,1.067,1.063,1.06,1.057,1.053,1.05,1.047,1.043,1.04,1.037,1.033,1.03,1.027,1.023,1.02,1.017,1.013,1.01,1.008,1.007,1.005,1.003,1.002,1.0]},"height":{"m":[1.651,1.643,1.635,1.627,1.619,1.611,1.603,1.595,1.587,1.579,1.572,1.564,1.557,1.55,1.542,1.535,1.528,1.521,1.513,1.506,1.499,1.492,1.486,1.48,1.473,1.467,1.461,1.455,1.449,1.442,1.436,1.429,1.423,1.416,1.411,1.402,1.394,1.386,1.377,1.383,1.378,1.372,1.367,1.362,1.356,1.351,1.346,1.341,1.337,1.332,1.327,1.322,1.318,1.311,1.305,1.298,1.291,1.298,1.295,1.291,1.288,1.285,1.281,1.278,1.275,1.272,1.269,1.266,1.263,1.26,1.256,1.249,1.242,1.236,1.229,1.235,1.231,1.227,1.222,1.218,1.214,1.21,1.206,1.199,1.193,1.186,1.179,1.186,1.182,1.178,1.173,1.169,1.165,1.161,1.157,1.152,1.148,1.144,1.139,1.135,1.13,1.125,1.121,1.116,1.111,1.106,1.102,1.098,1.093,1.089,1.085,1.081,1.077,1.073,1.068,1.064,1.06,1.056,1.054,1.052,1.05,1.048,1.046,1.044,1.042,1.039,1.037,1.035,1.032,1.03,1.029,1.027,1.026,1.024,1.023,1.021,1.02,1.019,1.017,1.016,1.015,1.014,1.013,1.013,1.012,1.011,1.011,1.01,1.009,1.009,1.008,1.007,1.007,1.006,1.006,1.006,1.005,1.005,1.005,1.005],"w":[1.542,1.533,1.523,1.514,1.506,1.493,1.48,1.466,1.453,1.467,1.459,1.452,1.444,1.436,1.429,1.421,1.414,1.408,1.401,1.394,1.388,1.381,1.374,1.368,1.361,1.354,1.348,1.341,1.336,1.33,1.325,1.32,1.314,1.309,1.304,1.299,1.294,1.289,1.284,1.279,1.275,1.271,1.266,1.262,1.258,1.254,1.25,1.246,1.241,1.237,1.233,1.229,1.225,1.222,1.218,1.214,1.211,1.207,1.203,1.199,1.195,1.191,1.187,1.183,1.179,1.175,1.172,1.168,1.164,1.16,1.156,1.152,1.147,1.143,1.139,1.135,1.131,1.126,1.122,1.117,1.113,1.108,1.104,1.099,1.095,1.091,1.086,1.082,1.078,1.075,1.072,1.068,1.065,1.059,1.056,1.053,1.049,1.046,1.043,1.04,1.038,1.036,1.033,1.031,1.029,1.027,1.026,1.024,1.022,1.021,1.019,1.019,1.018,1.017,1.016,1.015,1.014,1.013,1.012,1.011,1.009,1.007,1.005,1.008,1.008,1.008,1.009,1.009,1.009,1.009,1.008,1.007,1.007,1.006,1.005,1.004,1.004,1.004,1.004,1.004,1.004,1.004,1.004,1.003,1.003,1.003,1.002,1.002]}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MONTH = 30.4375;
+
+// ── Spalten ─────────────────────────────────────────────
+// Schlüssel: Überschrift ohne Leerzeichen, klein geschrieben
+const norm = s => s.toLowerCase().replace(/\s+/g, '');
+const COLS = {
+  patNr:'Nummer eingeschlossener Patient', patLfd:'Laufende Pat #', patId:'Patienten ID', side:'Seite Bein',
+  menarche:'Menarche', sex:'Geschlecht', weight:'Gewicht prä TED (in kg)', height:'Größe prä TED (in cm)',
+  age:'Alter bei TED (in Jahren)', ageME:'Alter bei ME (in Jahren)', bmi:'BMI prä TED', bmiGroup:'BMI Gruppierung prä TED',
+  dir:'Genu valgum (1) Genu varum (2)', bone:'Achsabweichung Femoral (1) Tibial (2)', boneAge:'Alter Handskelett (Jahre)',
+  vitd:'Vitamin-D-Mangel', days:'Zeit TED zu vollständiger ME (in Tagen)', heightME:'Größe bei vollständiger Achskorrektur in cm',
+  lenF:'Femurlänge prä TED (in cm)', lenT:'Tibialänge prä TED (in cm)', ldfa:'LDFA prä TED (in °)', mpta:'MPTA prä TED (in °)',
+  mbaA:'mBA prä TED in ° (Messung A)', mbaB:'mBA prä TED in ° (Messung B)', lenF2:'Femurlänge prä ME', lenT2:'Tibialänge prä ME',
+  mbaA2:'mBA prä ME in ° (Messung A)', mbaB2:'mBA prä ME in ° (Messung B)', sia:'SIA (in °)', ldfa2:'LDFA prä ME (in°)',
+  mpta2:'MPTA prä ME (in °)', ro2:'Zeit Rö2 vor ME in Tagen', compl:'Komplikationen',
+  // zusätzlich, falls nachgetragen
+  widthF:'Fugenbreite Femur (cm)', widthT:'Fugenbreite Tibia (cm)'
+};
+const NEEDED = ['bone','dir','days','ro2','age','sex'];
+
+// Kategorien mit zuordenbaren Werten: [Schlüssel, Titel, Auswahl, Vorschlag]
+const yesNo = v => /^(ja|j|yes|x|1)$/.test(v) ? 'ja' : /^(nein|n|no|0)$/.test(v) ? 'nein' : '';
+const CATS = [
+  ['sex','Geschlecht',{m:'männlich',w:'weiblich'}, v => /^(m|männlich|junge)$/.test(v) ? 'm' : /^(w|f|weiblich|mädchen)$/.test(v) ? 'w' : ''],
+  ['dir','Genu',{valgus:'valgum (X)',varus:'varum (O)'}, v => v === '1' || /valg|^x/.test(v) ? 'valgus' : v === '2' || /var|^o/.test(v) ? 'varus' : ''],
+  ['bone','Fuge',{F:'Femur',T:'Tibia',FT:'beide'}, v => v === '1' || /^fem/.test(v) && !/tib/.test(v) ? 'F' : v === '2' || /^tib/.test(v) && !/fem/.test(v) ? 'T' : /^(1\s*[+,;\/&]\s*2|beide|beides|.*fem.*tib.*)$/.test(v) ? 'FT' : ''],
+  ['menarche','Menarche vor OP',{ja:'ja',nein:'nein'}, yesNo],
+  ['vitd','Vitamin-D-Mangel',{ja:'ja',nein:'nein'}, yesNo]
+];
+
+// ── Einlesen ────────────────────────────────────────────
+function parseTable(text){
+  text = text.replace(/^﻿/, '');
+  const firstLine = text.slice(0, text.search(/\r|\n|$/));
+  const sep = firstLine.includes('\t') ? '\t' : firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
+  const rows = []; let row = [], cell = '', quoted = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(quoted){
+      if(c === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else quoted = false; }
+      else cell += c;
+    } else if(c === '"' && cell === '') quoted = true;
+    else if(c === sep){ row.push(cell); cell = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && text[i+1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+const toNum = s => {
+  const t = String(s ?? '').trim().replace(/\s/g, '').replace(/[°]|cm$|kg$/g, '').replace(',', '.').replace('−', '-');
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : null;
+};
+
+let data = null;   // {recs, have, maps}
+function load(text, demo){
+  $('err').textContent = ''; $('msg').textContent = '';
+  const rows = parseTable(text);
+  if(rows.length < 2) return fail('Bitte die Überschriftenzeile und mindestens eine Datenzeile einfügen.');
+  const head = rows[0].map(norm), at = {};
+  for(const k in COLS){ const i = head.indexOf(norm(COLS[k])); if(i >= 0) at[k] = i; }
+  // Messende: Name steht in der Klammer der Überschrift, die erste Spalte ist A, die zweite B
+  const raters = ['Messung A', 'Messung B'];
+  head.map((h, i) => [h.match(/^mbaprätedin°\((.+)\)$/), i]).filter(x => x[0]).slice(0, 2).forEach(([m, i], n) => {
+    const key = n ? 'mbaB' : 'mbaA', post = head.indexOf('mbaprämein°('+m[1]+')');
+    raters[n] = rows[0][i].replace(/^[^(]*\(|\)\s*$/g, '').trim();
+    at[key] = i;
+    if(post >= 0) at[key+'2'] = post;
+  });
+  const missing = NEEDED.filter(k => !(k in at));
+  if(missing.length) return fail('Diese Spalten fehlen oder heißen anders: ' + missing.map(k => '„'+COLS[k]+'“').join(', '));
+  const recs = [];
+  rows.slice(1).forEach((r, i) => {
+    if(!r.some(c => c.trim() !== '')) return;
+    const rec = {line: i + 2, raw: {}};
+    for(const k in at) rec.raw[k] = String(r[at[k]] ?? '').trim();
+    recs.push(rec);
+  });
+  if(!recs.length) return fail('Keine Datenzeilen gefunden.');
+  const maps = {};
+  for(const [k, , , guess] of CATS){
+    maps[k] = {};
+    for(const rec of recs){ const v = (rec.raw[k] ?? '').toLowerCase(); if(v !== '' && !(v in maps[k])) maps[k][v] = guess(v); }
+  }
+  data = {recs, at, maps, raters, sign: ['auto', 'auto'], demo: !!demo};
+  $('demoflag').hidden = !demo;
+  $('result').hidden = false;
+  drawMap();
+  evaluate();
+}
+function fail(t){ $('err').textContent = t; $('result').hidden = true; $('demoflag').hidden = true; data = null; }
+
+function drawMap(){
+  $('map').innerHTML = CATS.filter(([k]) => k in data.at).map(([k, title, opts]) => {
+    const values = Object.keys(data.maps[k]);
+    const rows = values.slice(0, 8).map((v, i) => '<label><span>„'+esc(v.slice(0, 18))+'“</span><select data-cat="'+k+'" data-i="'+i+'">'
+      + '<option value="">nicht werten</option>' + Object.entries(opts).map(([o, n]) => '<option value="'+o+'"'+(data.maps[k][v] === o ? ' selected' : '')+'>'+n+'</option>').join('')
+      + '</select></label>').join('');
+    return '<fieldset><legend>'+title+'</legend>'+(rows || '<span class="small muted">keine Einträge</span>')
+      + (values.length > 8 ? '<div class="small flag">'+values.length+' verschiedene Einträge; nur die ersten 8 sind zuordenbar.</div>' : '')+'</fieldset>';
+  }).join('') + '<fieldset><legend>mBA: Vorzeichen</legend>' + data.raters.map((n, i) => '<label><span>'+esc(n)+'</span><select data-sign="'+i+'">'
+    + [['auto','automatisch'], ['1','X-Bein positiv'], ['-1','X-Bein negativ'], ['abs','ohne Vorzeichen']].map(([v, t]) => '<option value="'+v+'">'+t+'</option>').join('')+'</select></label>').join('') + '</fieldset>';
+  $('map').querySelectorAll('select[data-sign]').forEach(s => s.addEventListener('change', () => { data.sign[+s.dataset.sign] = s.value; evaluate(); }));
+  $('map').querySelectorAll('select[data-cat]').forEach(s => s.addEventListener('change', () => {
+    data.maps[s.dataset.cat][Object.keys(data.maps[s.dataset.cat])[+s.dataset.i]] = s.value; evaluate();
+  }));
+  const lost = Object.keys(COLS).filter(k => !(k in data.at) && !/^width/.test(k));
+  $('cols').innerHTML = (lost.length ? '<span class="flag">Nicht gefunden:</span> '+lost.map(k => esc(COLS[k])).join(' · ') : 'Alle erwarteten Spalten gefunden.')
+    + (!('widthF' in data.at) && !('widthT' in data.at) ? '<br><span class="muted">Für den Vergleich mit dem Rechenmodell die Spalten „Fugenbreite Femur (cm)“ und „Fugenbreite Tibia (cm)“ ergänzen.</span>' : '');
+}
+
+// ── Statistik ───────────────────────────────────────────
+const T975 = [12.71,4.30,3.18,2.78,2.57,2.45,2.36,2.31,2.26,2.23,2.20,2.18,2.16,2.14,2.13,2.12,2.11,2.10,2.09,2.09,2.08,2.07,2.07,2.06,2.06,2.06,2.05,2.05,2.05,2.04];
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const sd = a => { if(a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x-m)**2, 0) / (a.length-1)); };
+const quant = (a, q) => { const s = [...a].sort((x, y) => x-y), p = (s.length-1)*q, i = Math.floor(p); return s[i] + (p-i)*((s[i+1] ?? s[i]) - s[i]); };
+// Beide Beine eines Kindes sind nicht unabhängig: erst je Kind mitteln, dann über die Kinder
+function stats(items){
+  const by = new Map();
+  for(const it of items){ if(!by.has(it.kid)) by.set(it.kid, []); by.get(it.kid).push(it.v); }
+  const v = [...by.values()].map(mean), n = v.length;
+  if(!n) return null;
+  const s = sd(v), half = s === null ? null : (T975[n-2] ?? 1.96) * s / Math.sqrt(n);
+  return {kids:n, legs:items.length, mean:mean(v), sd:s, med:quant(v, .5), q1:quant(v, .25), q3:quant(v, .75), half};
+}
+const f = (x, d=2) => x === null || x === undefined || !isFinite(x) ? '–' : (x < 0 && Math.abs(x) >= 0.5*10**-d ? '−' : '') + Math.abs(x).toFixed(d).replace('.', ',');
+const pearson = pts => {
+  if(pts.length < 3) return null;
+  const mx = mean(pts.map(p => p.x)), my = mean(pts.map(p => p.y));
+  let a = 0, b = 0, c = 0;
+  for(const p of pts){ a += (p.x-mx)*(p.y-my); b += (p.x-mx)**2; c += (p.y-my)**2; }
+  return b && c ? a / Math.sqrt(b*c) : null;
+};
+
+// ── Multiplikatoren (Paley) ─────────────────────────────
+function smooth(tab){
+  const p = tab.map(m => 1/m), v = p.slice(1).map((x, i) => x - p[i]), n = v.length;
+  const at = i => v[i < 0 ? -i-1 : i >= n ? 2*n-1-i : i];
+  let z = p[0];
+  return [tab[0], ...v.map((_, i) => { let sum = (at(i-6) + at(i+6)) / 2; for(let k = -5; k <= 5; k++) sum += at(i+k); z += sum / 12; return 1/z; })];
+}
+const LIMB = {m:smooth(TABLES.limb.m), w:smooth(TABLES.limb.w)}, TALL = TABLES.height;
+function mult(tab, age){
+  const x = age*12 - TABLES.start;
+  if(x < 0) return null;
+  const i = Math.floor(x);
+  return i >= tab.length-1 ? 1 : tab[i] + (x-i)*(tab[i+1]-tab[i]);
+}
+const KAPPA = {F:0.71, T:0.57};
+const PARK = {screw:{F:0.92, T:0.72}, plate:{F:0.64, T:0.55}};
+
+// ── Aufbereiten ─────────────────────────────────────────
+function prepare(){
+  const minDays = toNum($('mindays').value) ?? 60, issues = new Map();
+  const issue = (text, line) => { if(!issues.has(text)) issues.set(text, []); issues.get(text).push(line); };
+  const recs = data.recs.map(rec => {
+    const r = {line: rec.line};
+    const cat = k => data.maps[k]?.[(rec.raw[k] ?? '').toLowerCase()] || '';
+    for(const [k] of CATS) r[k] = cat(k);
+    for(const k in COLS) if(!CATS.some(c => c[0] === k)) r[k] = toNum(rec.raw[k]);
+    r.bmiGroup = rec.raw.bmiGroup ?? '';
+    for(const k of ['days','ro2']) if(/^\d{1,3}\.\d{3}$/.test(rec.raw[k] ?? '')) r[k] = +rec.raw[k].replace('.', '');   // Tausenderpunkt
+    const id = rec.raw.patNr || rec.raw.patLfd || rec.raw.patId;
+    if(!id) issue('Keine Patientennummer: Zeile zählt als eigenes Kind', r.line);
+    r.kid = id || 'Zeile '+r.line;
+    if(r.height !== null && r.height < 3) r.height *= 100;
+    if(r.heightME !== null && r.heightME < 3) r.heightME *= 100;
+    if(!r.bone) issue('Femur/Tibia fehlt oder ist nicht zugeordnet', r.line);
+    if(!r.dir) issue('X-/O-Bein fehlt oder ist nicht zugeordnet', r.line);
+    // Korrekturzeit: von der OP bis zur Aufnahme vor der Entfernung
+    r.months = null;
+    if(r.days === null || r.ro2 === null) issue('Zeit bis ME oder Abstand Rö2–ME fehlt', r.line);
+    else {
+      const d = r.days - Math.abs(r.ro2);
+      if(d < minDays) issue('Abstand OP bis Kontrolle unter '+minDays+' Tagen: nicht gewertet', r.line);
+      else r.months = d / MONTH;
+      if(d > 1500) issue('Abstand OP bis Kontrolle über 4 Jahre: bitte prüfen', r.line);
+    }
+    for(const k of ['ldfa','mpta','ldfa2','mpta2']) if(r[k] !== null && (r[k] < 60 || r[k] > 120)){ issue('Gelenkwinkel außerhalb 60–120°: nicht gewertet', r.line); r[k] = null; }
+    return r;
+  });
+  return {recs, issues, issue};
+}
+
+// Vorzeichen der mBA in der Tabelle: +1, wenn X-Bein positiv eingetragen ist
+function mbaSign(recs, key){
+  const sum = dir => recs.filter(r => r.dir === dir && r[key] !== null && r[key] !== 0).map(r => Math.sign(r[key]));
+  const va = sum('valgus'), vr = sum('varus');
+  const major = a => a.length ? Math.sign(a.reduce((s, x) => s + x, 0)) : 0;
+  const a = major(va), b = major(vr);
+  if(a && b && a === b) return 0;                 // ohne Vorzeichen eingetragen
+  return a || (b ? -b : 0);
+}
+
+function evaluate(){
+  const {recs, issues, issue} = prepare();
+  const implant = $('implant').value;
+  const valid = v => v !== null && v !== undefined && isFinite(v);
+
+  // Korrektur der Gelenkwinkel, positiv = in Richtung Korrektur
+  const joint = [];
+  for(const r of recs){
+    if(!r.dir || !r.bone || r.months === null) continue;
+    const s = r.dir === 'valgus' ? 1 : -1;
+    for(const b of ['F','T']){
+      if(!r.bone.includes(b)) continue;
+      const pre = b === 'F' ? r.ldfa : r.mpta, post = b === 'F' ? r.ldfa2 : r.mpta2;
+      if(!valid(pre) || !valid(post)){ issue((b === 'F' ? 'LDFA' : 'MPTA')+' vor TED oder vor ME fehlt', r.line); continue; }
+      const corr = b === 'F' ? s*(post-pre) : s*(pre-post);
+      if(corr < 0) issue('Winkel hat sich verschlechtert oder Richtung/Fuge stimmt nicht', r.line);
+      joint.push({r, b, dir:r.dir, kid:r.kid, corr, v:corr/r.months});
+    }
+  }
+
+  // Korrektur der Beinachse je Messendem
+  const axis = [], signs = [];
+  for(const [i, a, b] of [[0,'mbaA','mbaA2'], [1,'mbaB','mbaB2']]){
+    const choice = data.sign[i];
+    const s = choice === 'auto' ? mbaSign(recs, a) : choice === 'abs' ? 'abs' : +choice;
+    signs[i] = s;
+    axis[i] = [];
+    for(const r of recs){
+      if(!s || !r.dir || !r.bone || r.months === null || !valid(r[a]) || !valid(r[b])) continue;
+      const corr = s === 'abs' ? Math.abs(r[a]) - Math.abs(r[b]) : (r.dir === 'valgus' ? 1 : -1) * s * (r[a] - r[b]);
+      axis[i].push({r, bone:r.bone, dir:r.dir, kid:r.kid, corr, v:corr/r.months});
+    }
+  }
+
+  const BN = {F:'Femur', T:'Tibia', FT:'Femur + Tibia'}, DN = {valgus:'X-Bein', varus:'O-Bein'};
+  const sections = [];   // {title, note, head, rows:[{cells, kids}]} → HTML und Text
+  const statCells = s => [s.kids, s.legs, f(s.mean), f(s.sd), f(s.med)+' ('+f(s.q1)+' bis '+f(s.q3)+')', s.half === null ? '–' : f(s.mean-s.half)+' bis '+f(s.mean+s.half)];
+  const STAT_HEAD = ['Kinder','Beine','Mittel °/Mon.','SD','Median (25.–75. %)','95 %-Bereich des Mittels'];
+
+  // Übersicht
+  const kids = new Map();
+  for(const r of recs) if(!kids.has(r.kid)) kids.set(r.kid, r);
+  const meanSd = key => { const s = stats(recs.filter(r => valid(r[key])).map(r => ({kid:r.kid, v:r[key]}))); return s ? [f(s.mean, 1), f(s.sd, 1), s.kids] : ['–','–',0]; };
+  const count = (list, test) => list.filter(test).length;
+  sections.push({title:'Übersicht', head:['', 'Wert'], rows:[
+    ['Zeilen (Beine)', recs.length], ['Kinder', kids.size],
+    ['Jungen / Mädchen (Kinder)', count([...kids.values()], r => r.sex === 'm')+' / '+count([...kids.values()], r => r.sex === 'w')],
+    ['Beine Femur / Tibia / beides', ['F','T','FT'].map(b => count(recs, r => r.bone === b)).join(' / ')],
+    ['Beine X / O', count(recs, r => r.dir === 'valgus')+' / '+count(recs, r => r.dir === 'varus')],
+    ...[['Alter bei TED (Jahre)','age'], ['Alter Handskelett (Jahre)','boneAge'], ['BMI vor TED','bmi'], ['Tage von TED bis ME','days']]
+      .map(([n, k]) => { const [m, s, c] = meanSd(k); return [n+', Mittel ± SD', m+' ± '+s+' (n = '+c+' Kinder)']; })
+  ].map(cells => ({cells, kids:kids.size}))});
+
+  // Gelenkwinkel
+  const jr = [];
+  for(const b of ['F','T']) for(const d of ['valgus','varus']){
+    const s = stats(joint.filter(j => j.b === b && j.dir === d));
+    if(!s) continue;
+    const park = d === 'valgus' && PARK[implant] ? f(PARK[implant][b]) : '–';
+    jr.push({cells:[BN[b]+' ('+(b === 'F' ? 'LDFA' : 'MPTA')+'), '+DN[d], ...statCells(s), park], kids:s.kids});
+  }
+  sections.push({title:'Korrekturgeschwindigkeit der Gelenkwinkel', head:['Fuge', ...STAT_HEAD, 'Park 2018'], rows:jr,
+    note:'Positiv = in Richtung Korrektur. Zeit = „TED bis ME“ minus „Rö2 vor ME“. Vergleichswert Park: idiopathisches X-Bein, '+(PARK[implant] ? (implant === 'screw' ? 'Schraube' : 'Platte') : 'erst nach Wahl des Implantats')+'.'});
+
+  // Beinachse
+  const ar = [];
+  for(const [i, name] of data.raters.entries()) for(const b of ['F','T','FT']) for(const d of ['valgus','varus']){
+    const s = stats(axis[i].filter(a => a.bone === b && a.dir === d));
+    if(s) ar.push({cells:[name+': '+BN[b]+', '+DN[d], ...statCells(s)], kids:s.kids});
+  }
+  const signNote = signs.map((s, i) => [data.raters[i], s]).map(([n, s]) => s === 'abs' ? n+': Beträge ohne Vorzeichen; eine Überkorrektur wird so falsch gerechnet' : s ? n+': '+(s > 0 ? 'X-Bein positiv' : 'X-Bein negativ')+' gerechnet' : n+': Vorzeichen nicht erkennbar, nicht ausgewertet (bitte oben wählen)').join('; ');
+  sections.push({title:'Korrekturgeschwindigkeit der mechanischen Beinachse', head:['Messung, Fuge', ...STAT_HEAD], rows:ar, note:signNote+'.'});
+
+  // Vergleich der Messenden
+  const mr = [];
+  for(const [label, a, b] of [['mBA vor TED','mbaA','mbaB'], ['mBA vor ME','mbaA2','mbaB2']]){
+    const pairs = recs.filter(r => valid(r[a]) && valid(r[b]));
+    if(!pairs.length) continue;
+    const d = pairs.map(r => r[a]-r[b]), m = mean(d), s = sd(d), k = new Set(pairs.map(r => r.kid)).size;
+    mr.push({cells:[label, pairs.length, f(m), f(s), s === null ? '–' : f(m-1.96*s)+' bis '+f(m+1.96*s), f(mean(d.map(Math.abs)))], kids:k});
+  }
+  sections.push({title:'Übereinstimmung der beiden Messungen ('+data.raters[0]+' minus '+data.raters[1]+')', head:['Wert','Beine','Mittlere Differenz °','SD','95 % der Differenzen','Mittlerer Betrag °'], rows:mr});
+
+  // Einflüsse (Gelenkwinkel, beide Richtungen zusammen)
+  const ir = [];
+  const factors = [
+    ['Jungen', j => j.r.sex === 'm'], ['Mädchen', j => j.r.sex === 'w'],
+    ['Mädchen vor Menarche', j => j.r.sex === 'w' && j.r.menarche === 'nein'], ['Mädchen nach Menarche', j => j.r.sex === 'w' && j.r.menarche === 'ja'],
+    ['Vitamin-D-Mangel', j => j.r.vitd === 'ja'], ['kein Vitamin-D-Mangel', j => j.r.vitd === 'nein'],
+    ...[...new Set(recs.map(r => r.bmiGroup).filter(Boolean))].sort().slice(0, 8).map(g => ['BMI-Gruppe „'+g.slice(0, 20)+'“', j => j.r.bmiGroup === g])
+  ];
+  for(const b of ['F','T']) for(const [name, test] of factors){
+    const s = stats(joint.filter(j => j.b === b && test(j)));
+    if(s) ir.push({cells:[BN[b]+': '+name, ...statCells(s)], kids:s.kids});
+  }
+  sections.push({title:'Einflüsse auf die Geschwindigkeit der Gelenkwinkel', head:['Gruppe', ...STAT_HEAD], rows:ir,
+    note:'X- und O-Beine zusammen. Nur beschreibend: Unterschiede kleiner Gruppen sind kein Beleg.'});
+
+  // Wachstum gegen Paley
+  const gr = [], diff = (label, items) => {
+    if(!items.length) return;
+    const p = stats(items.map(i => ({kid:i.kid, v:i.pred}))), m = stats(items.map(i => ({kid:i.kid, v:i.obs}))), d = stats(items.map(i => ({kid:i.kid, v:i.obs-i.pred})));
+    gr.push({cells:[label, d.kids, f(p.mean, 1), f(m.mean, 1), f(d.mean, 1), f(d.sd, 1)], kids:d.kids});
+  };
+  const interval = r => r.days !== null && r.days > 0 ? r.days/365.25 : null;
+  for(const [label, ageKey] of [['nach Lebensalter','age'], ['nach Handskelettalter','boneAge']]){
+    const height = [], legs = {F:[], T:[]};
+    const seen = new Set();
+    for(const r of recs){
+      const dt = interval(r), a0 = r[ageKey];
+      if(dt === null || !valid(a0) || !r.sex) continue;
+      const h0 = mult(TALL[r.sex], a0), h1 = mult(TALL[r.sex], a0+dt);
+      if(!seen.has(r.kid) && valid(r.height) && valid(r.heightME) && h0 && h1){ seen.add(r.kid); height.push({kid:r.kid, pred:r.height*(h0/h1 - 1), obs:r.heightME-r.height}); }
+      const l0 = mult(LIMB[r.sex], a0), l1 = mult(LIMB[r.sex], a0+dt);
+      if(!l0 || !l1) continue;
+      for(const b of ['F','T']){
+        const len = r['len'+b], len2 = r['len'+b+'2'];
+        if(r.bone.includes(b) && valid(len) && valid(len2)) legs[b].push({kid:r.kid, pred:len*(l0/l1 - 1), obs:len2-len});
+      }
+    }
+    diff('Körpergröße, '+label, height);
+    diff('Femurlänge (operiert), '+label, legs.F);
+    diff('Tibialänge (operiert), '+label, legs.T);
+  }
+  sections.push({title:'Wachstum von TED bis ME: Vorhersage nach Paley gegen Messung (cm)', head:['Messgröße','Kinder','vorhergesagt','gemessen','gemessen − vorhergesagt','SD'], rows:gr,
+    note:'Die Knochenlänge wird hier bis zur ME gerechnet, gemessen wurde sie auf der Aufnahme kurz davor. An der operierten Fuge kann das Wachstum gebremst sein.'});
+
+  // Rechenmodell, nur mit Fugenbreite
+  const xr = [];
+  for(const [label, ageKey] of [['nach Lebensalter','age'], ['nach Handskelettalter','boneAge']]){
+    for(const b of ['F','T']){
+      const items = [];
+      for(const j of joint.filter(j => j.b === b)){
+        const r = j.r, a0 = r[ageKey], width = r['width'+b], len = r['len'+b];
+        if(!valid(a0) || !r.sex || !valid(width) || width < 2 || width > 12 || !valid(len)) continue;
+        const l0 = mult(LIMB[r.sex], a0), l1 = mult(LIMB[r.sex], a0 + j.r.months/12);
+        if(!l0 || !l1) continue;
+        const growth = KAPPA[b] * len * l0 * (1/l1 - 1/l0);
+        items.push({kid:r.kid, pred:growth/width*57, obs:j.corr});
+      }
+      if(!items.length) continue;
+      const p = stats(items.map(i => ({kid:i.kid, v:i.pred}))), m = stats(items.map(i => ({kid:i.kid, v:i.obs})));
+      const ratio = stats(items.filter(i => i.pred > 0.5).map(i => ({kid:i.kid, v:i.obs/i.pred})));
+      xr.push({cells:[BN[b]+', '+label, p.kids, f(p.mean, 1), f(m.mean, 1), ratio ? f(ratio.med*100, 0)+' %' : '–'], kids:p.kids});
+    }
+  }
+  if(xr.length) sections.push({title:'Rechenmodell gegen gemessene Korrektur', head:['Fuge','Kinder','Modell °','gemessen °','erreicht (Median)'], rows:xr});
+
+  const charts = [
+    ['Geschwindigkeit nach Alter bei TED', 'Alter bei TED (Jahre)', joint.filter(j => valid(j.r.age)).map(j => ({x:j.r.age, y:j.v, b:j.b}))],
+    ['Geschwindigkeit nach Schraubenwinkel (SIA)', 'SIA (°)', joint.filter(j => valid(j.r.sia)).map(j => ({x:j.r.sia, y:j.v, b:j.b}))]
+  ].filter(c => c[2].length > 1);
+
+  const table = s => '<h2>'+esc(s.title)+'</h2>' + (s.rows.length
+      ? '<div class="wrap"><table><thead><tr>'+s.head.map(h => '<th>'+h+'</th>').join('')+'</tr></thead><tbody>'
+        + s.rows.map(r => '<tr'+(r.kids < 5 ? ' class="few"' : '')+'>'+r.cells.map(c => '<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+      : '<p class="muted small">Keine auswertbaren Werte.</p>')
+    + (s.note ? '<p class="small muted">'+esc(s.note)+'</p>' : '');
+  const problems = issues.size
+    ? '<h2>Bitte in der Tabelle prüfen</h2><ul class="small">'+[...issues].map(([t, l]) => { const u = [...new Set(l)]; return '<li>'+esc(t)+': Excel-Zeile '+u.slice(0, 25).join(', ')+(u.length > 25 ? ' … ('+u.length+' Zeilen)' : '')+'</li>'; }).join('')+'</ul>'
+    : '';
+  const chartHtml = charts.length ? '<h2>Einzelwerte</h2><div class="small muted">Femur bis Tibia: <span class="key" style="background:var(--s1)"></span>Femur<span class="key" style="background:var(--s2)"></span>Tibia · je Punkt ein Bein</div><div class="charts">'
+    + charts.map(([t, x, pts]) => scatter(t, x, pts)).join('')+'</div>' : '';
+  $('out').innerHTML = sections.slice(0, 3).map(table).join('') + chartHtml.replace('Femur bis Tibia: ', '') + sections.slice(3).map(table).join('')
+    + '<p class="small muted">Grau: weniger als 5 Kinder. Mittelwerte werden zuerst je Kind gebildet, dann über die Kinder.</p>' + problems;
+  data.sections = sections;
+}
+
+function scatter(title, xLabel, pts){
+  const W = 440, H = 280, L = 44, R = 12, T = 10, B = 38;
+  const nice = (lo, hi) => { const step = [0.1,0.2,0.25,0.5,1,2,5,10,20].find(s => (hi-lo)/s <= 6) || 50; return {step, lo:Math.floor(lo/step)*step, hi:Math.ceil(hi/step)*step}; };
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const X = nice(Math.min(...xs), Math.max(...xs) === Math.min(...xs) ? xs[0]+1 : Math.max(...xs));
+  const Y = nice(Math.min(0, ...ys), Math.max(0.5, ...ys));
+  const px = v => L + (v-X.lo)/(X.hi-X.lo)*(W-L-R), py = v => T + (Y.hi-v)/(Y.hi-Y.lo)*(H-T-B);
+  const ticks = a => { const out = []; for(let v = a.lo; v <= a.hi + a.step/1000; v += a.step) out.push(Math.round(v*100)/100); return out; };
+  const label = v => String(v).replace('.', ',').replace('-', '−');
+  const r = pearson(pts);
+  return '<figure><figcaption>'+title+'</figcaption><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(title)+'">'
+    + ticks(Y).map(v => '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" stroke="'+(v === 0 ? '#8a979e' : '#e6eaec')+'"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" text-anchor="end">'+label(v)+'</text>').join('')
+    + ticks(X).map(v => '<text x="'+px(v)+'" y="'+(H-B+16)+'" text-anchor="middle">'+label(v)+'</text>').join('')
+    + pts.map(p => '<circle cx="'+px(p.x).toFixed(1)+'" cy="'+py(p.y).toFixed(1)+'" r="4" fill="var('+(p.b === 'F' ? '--s1' : '--s2')+')" stroke="#fff" stroke-width="1.5"><title>'+(p.b === 'F' ? 'Femur' : 'Tibia')+': '+f(p.x, 1)+' / '+f(p.y)+' °/Mon.</title></circle>').join('')
+    + '<text x="'+((L+W-R)/2)+'" y="'+(H-6)+'" text-anchor="middle">'+xLabel+'</text>'
+    + '<text transform="translate(11 '+((T+H-B)/2)+') rotate(-90)" text-anchor="middle">° je Monat</text></svg>'
+    + '<div class="small muted">'+pts.length+' Werte, Zusammenhang r = '+f(r)+'</div></figure>';
+}
+
+// ── Ausgabe als Text ────────────────────────────────────
+function asText(){
+  const lines = ['Auswertung Hemiepiphyseodese' + (data.demo ? ' — ERFUNDENE BEISPIELDATEN' : ''),
+    'Implantat: ' + $('implant').selectedOptions[0].text];
+  for(const s of data.sections){
+    const rows = s.rows.filter(r => r.kids >= 5);
+    if(!rows.length) continue;
+    lines.push('', s.title, s.head.join('\t'), ...rows.map(r => r.cells.join('\t')));
+    if(s.note) lines.push(s.note);
+  }
+  return lines.join('\n');
+}
+$('copy').addEventListener('click', async () => {
+  const text = asText(), area = $('fallback');
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){ area.hidden = false; area.value = text; area.select(); try{ ok = document.execCommand('copy'); }catch(e2){} area.hidden = ok; }
+  $('msg').textContent = ok ? 'Kopiert: nur Zusammenfassungen, keine Zeilen.' : 'Text unten markieren und kopieren.';
+});
+$('print').addEventListener('click', () => window.print());
+$('go').addEventListener('click', () => load($('paste').value));
+$('file').addEventListener('change', async () => {
+  const file = $('file').files[0];
+  if(!file) return;
+  const bytes = await file.arrayBuffer();
+  let text = new TextDecoder('utf-8').decode(bytes);
+  if(text.includes('�')) text = new TextDecoder('windows-1252').decode(bytes);   // ältere Excel-CSV
+  load(text);
+});
+$('implant').addEventListener('change', () => data && evaluate());
+$('mindays').addEventListener('input', () => data && evaluate());
+$('reset').addEventListener('click', () => {
+  data = null; $('paste').value = ''; $('file').value = ''; $('fallback').value = ''; $('implant').value = 'screw';
+  $('out').innerHTML = ''; $('map').innerHTML = ''; $('cols').innerHTML = ''; $('err').textContent = '';
+  $('result').hidden = true; $('demoflag').hidden = true;
+});
+
+// ── Erfundene Beispieldaten ─────────────────────────────
+// Feste Geschwindigkeiten (Femur 0,8 und Tibia 0,6 °/Monat im Mittel), damit sich die Rechnung prüfen lässt
+function demoTable(){
+  let seed = 7;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const keys = Object.keys(COLS).filter(k => !/^width/.test(k));
+  const de = (v, d=1) => v.toFixed(d).replace('.', ',');
+  const out = [keys.map(k => COLS[k]).join('\t')];
+  for(let kid = 1; kid <= 24; kid++){
+    const sex = rnd() < .5 ? 'm' : 'w', bone = kid % 6 === 0 ? 'T' : kid % 8 === 0 ? 'FT' : 'F', dir = kid % 7 === 0 ? 2 : 1;
+    const age = 10 + rnd()*(sex === 'm' ? 4 : 2.5), days = Math.round(200 + rnd()*200), ro2 = Math.round(rnd()*20);
+    const months = (days-ro2)/MONTH, speed = 0.8 + (rnd()-.5)*.3, s = dir === 1 ? 1 : -1;
+    const weight = 30+rnd()*30, bmi = 16+rnd()*10, bmiGroup = rnd() < .7 ? '1' : '2', vitd = rnd() < .3 ? 'ja' : 'nein', h = 140 + rnd()*20, heightME = h + days/365.25*6*(0.7+rnd()*.6);
+    for(const side of ['rechts','links']){
+      const corrF = bone.includes('F') ? speed*months : 0, corrT = bone.includes('T') ? (speed-.2)*months : 0;
+      const ldfa = 88 - s*(bone.includes('F') ? 7 : 0), mpta = 87 + s*(bone.includes('T') ? 6 : 0);
+      const mba = mpta - ldfa, mba2 = mba - s*(corrF+corrT), lenF = 36 + rnd()*8, lenT = lenF*.8;
+      const v = {patNr:kid, patLfd:kid, patId:'BEISPIEL-'+kid, side, menarche: sex === 'w' ? (age > 12 ? 'ja' : 'nein') : '', sex,
+        weight:de(weight), height:de(h), age:de(age), ageME:de(age+days/365.25), bmi:de(bmi), bmiGroup,
+        dir, bone: bone === 'F' ? 1 : bone === 'T' ? 2 : '1+2', boneAge:de(age+(rnd()-.5)), vitd, days,
+        heightME:de(heightME), lenF:de(lenF), lenT:de(lenT), ldfa:de(ldfa), mpta:de(mpta),
+        mbaA:de(mba), mbaB:de(mba+(rnd()-.5)), lenF2:de(lenF+days/365.25*1.8), lenT2:de(lenT+days/365.25*1.4),
+        mbaA2:de(mba2), mbaB2:de(mba2+(rnd()-.5)), sia:de(35+rnd()*30, 0), ldfa2:de(ldfa+s*corrF, 2), mpta2:de(mpta-s*corrT, 2), ro2, compl:'nein'};
+      out.push(keys.map(k => v[k] ?? '').join('\t'));
+    }
+  }
+  return out.join('\n');
+}
+$('demo').addEventListener('click', () => { $('paste').value = ''; load(demoTable(), true); });
+</script>
+</body>
+</html>

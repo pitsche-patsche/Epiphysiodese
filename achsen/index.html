@@ -523,17 +523,17 @@ table.studies small{display:block;color:var(--muted);margin-top:2px}
 
       <div class="imppick" id="pick_r">
         <div class="modes" role="group" aria-label="Implantat, rechtes Bein">
-          <button type="button" class="impbtn" data-side="r" data-imp="plate" aria-pressed="true">Platte</button>
-          <button type="button" class="impbtn" data-side="r" data-imp="screw" aria-pressed="false">Schraube</button>
+          <button type="button" class="impbtn" data-side="r" data-imp="plate" aria-pressed="false">Platte</button>
+          <button type="button" class="impbtn" data-side="r" data-imp="screw" aria-pressed="true">Schraube</button>
         </div>
-        <input type="hidden" id="imp_r" value="plate">
+        <input type="hidden" id="imp_r" value="screw">
       </div>
       <div class="imppick" id="pick_l">
         <div class="modes" role="group" aria-label="Implantat, linkes Bein">
-          <button type="button" class="impbtn" data-side="l" data-imp="plate" aria-pressed="true">Platte</button>
-          <button type="button" class="impbtn" data-side="l" data-imp="screw" aria-pressed="false">Schraube</button>
+          <button type="button" class="impbtn" data-side="l" data-imp="plate" aria-pressed="false">Platte</button>
+          <button type="button" class="impbtn" data-side="l" data-imp="screw" aria-pressed="true">Schraube</button>
         </div>
-        <input type="hidden" id="imp_l" value="plate">
+        <input type="hidden" id="imp_l" value="screw">
       </div>
 
       <div class="out" id="prog_r"></div>
@@ -644,7 +644,7 @@ Rechenhilfe, kein Ersatz für Ganzbeinaufnahme, Skelettalterbestimmung und klini
 <footer>
   <b>Kinderorthopädie im Emil-von-Behring-Krankenhaus</b> ·
   <a href="mailto:peter.schmid@helios-gesundheit.de">peter.schmid@helios-gesundheit.de</a><br>
-  <span class="verline">Entwurf <b>v15</b></span>
+  <span class="verline">Entwurf <b>v16</b></span>
 </footer>
 
 <script>
@@ -1524,7 +1524,7 @@ $('pclear').addEventListener('click', () => {
   try{ sessionStorage.removeItem('uebernahme_achsen'); }catch(e){}
   document.querySelectorAll('input:not([type=hidden])').forEach(el => { el.value = el.defaultValue; });
   document.querySelectorAll('select').forEach(el => { el.selectedIndex = Math.max(0, [...el.options].findIndex(o => o.defaultSelected)); });
-  for(const side of SIDES) $('imp_'+side).value = 'plate';
+  for(const side of SIDES) $('imp_'+side).value = 'screw';
   $('exam').value = $('pexam').value = isoDate(new Date());
   $('protocol').innerHTML = '';
   $('handover')?.remove();
